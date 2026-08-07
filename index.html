@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Three Thirteen">
+<title>Three Thirteen</title>
+<!--
+  Three Thirteen — standalone browser app (GitHub Pages).
+
+  THE SAME UI AS THE LAN APP, WITH THE SERVER REMOVED. The root index.html in
+  this repository is a thin client that talks to web_three_thirteen.py over a
+  JSON API. This page keeps that markup, styling and rendering almost verbatim,
+  but calls the ported engine in three-thirteen.js directly. There is no fetch,
+  no server, and no Mac involved.
+
+  Two things the LAN app needs that this one deliberately does NOT have:
+
+    * The 3-second polling refresh. It existed so your Mac and your phone could
+      watch one shared game on the server. Here the game lives in this browser
+      alone, so there is nothing to poll and nothing that can change behind your
+      back. Removing it is the whole point of the design.
+
+    * A server-held "current game". State lives in this page, and saved games
+      live in this browser's localStorage.
+
+  Mainframe analogy: the LAN app is a 3270 talking to a shared region. This is
+  the same screen with the program running locally.
+-->
+<style>
+  :root {
+    --bg: #f5f3ee; --card: #ffffff; --ink: #1c1c1c; --muted: #6b6b6b;
+    --line: #d8d4cb; --accent: #1a6b4a; --accent-ink: #ffffff;
+    --star: #b5822a; --leader: #e8f3ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181a; --card: #1f2225; --ink: #eceae6; --muted: #9a9a94;
+      --line: #35393d; --accent: #3fa87c; --accent-ink: #10130f;
+      --star: #d9a24a; --leader: #23372d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 1rem; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, "Helvetica Neue", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; display: grid; gap: 1rem; }
+  main > * { min-width: 0; }  /* let cards shrink below the table's natural width */
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 .6rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 1rem;
+  }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: .5rem 0 .15rem; }
+  input[type=text], input[type=number], select {
+    width: 100%; padding: .5rem .6rem; font-size: 1rem;
+    border: 1px solid var(--line); border-radius: 7px;
+    background: var(--bg); color: var(--ink);
+  }
+  button {
+    padding: .6rem 1rem; font-size: 1rem; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer;
+  }
+  button.quiet { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .gridwrap { overflow-x: auto; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: .3rem .45rem; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; font-weight: 600; }
+  thead th { background: var(--bg); }
+  td.star { color: var(--star); font-weight: 700; }
+  tr.leader td { background: var(--leader); }
+  td.total { font-weight: 700; }
+  .muted { color: var(--muted); font-size: .85rem; }
+  #error { color: #c03a2b; min-height: 1.2em; font-size: .9rem; }
+  .scorerow { display: grid; grid-template-columns: 1fr 6rem; gap: .5rem; align-items: center; margin: .3rem 0; }
+  ol { margin: .3rem 0 0 1.2rem; padding: 0; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Three Thirteen &mdash; Score Recorder</h1>
+  <div id="error"></div>
+
+  <!-- New game -->
+  <section class="card" id="setup">
+    <h2>New game</h2>
+    <label for="names">Player full names (one per line, at least 2)</label>
+    <textarea id="names" rows="4" style="width:100%;font:inherit;padding:.5rem .6rem;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)"></textarea>
+    <label for="ace">Ace ruleset</label>
+    <select id="ace">
+      <option value="1">Ace = 1, runs low only (A-2-3)</option>
+      <option value="10">Ace = 10, runs low only</option>
+      <option value="10both">Ace = 10, runs high or low</option>
+      <option value="15">Ace = 15, runs high or low (Q-K-A)</option>
+    </select>
+    <div class="row" style="margin-top:.8rem">
+      <button id="start">Start game</button>
+      <span class="muted" id="prefillmsg"></span>
+    </div>
+  </section>
+
+  <!-- Saved games (the terminal's [l]ist / [v]iew / [d]elete menu) -->
+  <section class="card hidden" id="saved">
+    <h2>Saved games</h2>
+    <div id="gamelist" class="muted">Loading&hellip;</div>
+    <div id="viewer" class="hidden" style="margin-top:.8rem">
+      <h2 id="viewertitle"></h2>
+      <div class="gridwrap"><table id="viewergrid"></table></div>
+      <p class="muted" id="viewerruleset"></p>
+      <div class="row" style="margin-top:.6rem">
+        <button class="quiet" id="closeviewer">Close</button>
+        <button class="quiet" id="rematch">Play again with these players</button>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:.8rem">
+      Games are stored in this browser only. Another device keeps its own.
+    </p>
+  </section>
+
+  <!-- Scoresheet -->
+  <section class="card hidden" id="sheet">
+    <h2>Scoresheet</h2>
+    <div class="gridwrap"><table id="grid"></table></div>
+    <p class="muted" id="ruleset"></p>
+    <p class="muted">* = went out first that round &middot; low total wins</p>
+    <div id="standings"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button class="quiet" id="save">Save game</button>
+      <button class="quiet" id="newgame">New game</button>
+      <span class="muted" id="savemsg"></span>
+    </div>
+    <!-- Edit a score (the terminal's [e] menu): only entered rounds, never the winner -->
+    <details style="margin-top:.8rem">
+      <summary class="muted" style="cursor:pointer">Edit a score</summary>
+      <div class="row" style="margin-top:.5rem">
+        <select id="editround" style="width:auto"></select>
+        <select id="editplayer" style="width:auto"></select>
+        <input type="number" id="editscore" min="0" placeholder="new score"
+               inputmode="numeric" style="width:7rem">
+        <button class="quiet" id="applyedit">Apply</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- Round entry -->
+  <section class="card hidden" id="entry">
+    <h2>Record round <span id="roundlabel"></span></h2>
+    <label for="round">Round (cards dealt)</label>
+    <select id="round"></select>
+    <p class="muted" id="dealer"></p>
+    <label for="winner">Who went out first? (scores 0*)</label>
+    <select id="winner"></select>
+    <div id="scoreinputs"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button id="record">Record round</button>
+    </div>
+  </section>
+</main>
+
+<script src="three-thirteen.js"></script>
+<script src="saved-games.js"></script>
+<script>
+let sheet = null;        // the live ScoreSheet, or null between games
+let state = null;        // the flat snapshot the rendering code reads
+let autoSaved = false;   // so a later score edit doesn't write a second game
+
+const $ = id => document.getElementById(id);
+const err = msg => { $("error").textContent = msg || ""; };
+
+// Flatten a ScoreSheet into the shape the rendering code below expects. This
+// is the local stand-in for the server's sheet_dict(): same keys, same values,
+// no network. Keeping the shape identical is what let the UI come across from
+// the LAN app almost untouched.
+function snapshot(sh) {
+  const display = sh.displayNames();
+  const scores = {}, totals = {}, winners = {};
+  for (const p of sh.players) {
+    scores[p.pnx] = {};
+    for (const r of ROUNDS) scores[p.pnx][r] = sh.scores[p.pnx][r];
+    totals[p.pnx] = sh.total(p.pnx);
+  }
+  for (const r of ROUNDS) winners[r] = sh.winners[r];
+  return {
+    active: true,
+    rounds: ROUNDS,
+    players: sh.players.map(p => ({ pnx: p.pnx, name: p.playerId, display: display[p.pnx] })),
+    scores, totals, winners,
+    standings: sh.standings().map(([pnx, total]) => ({ pnx, total })),
+    leader: sh.leader(),
+    ruleset: sh.ruleset.describe(),
+  };
+}
+
+// Build the scoresheet table for any game snapshot (current or saved) — the
+// same shape the terminal's render() prints.
+function gridHTML(st) {
+  let html = "<thead><tr><th>PN/RND</th>";
+  for (const r of st.rounds) html += `<th>${r}</th>`;
+  html += "<th>Total</th></tr></thead><tbody>";
+  for (const p of st.players) {
+    const leader = p.pnx === st.leader ? ' class="leader"' : "";
+    html += `<tr${leader}><td title="${p.name}">${p.pnx}</td>`;
+    for (const r of st.rounds) {
+      const star = st.winners[r] === p.pnx;
+      html += `<td${star ? ' class="star"' : ""}>${st.scores[p.pnx][r]}${star ? "*" : ""}</td>`;
+    }
+    html += `<td class="total">${st.totals[p.pnx]}</td></tr>`;
+  }
+  return html + "</tbody>";
+}
+
+function renderGrid() {
+  $("grid").innerHTML = gridHTML(state);
+  $("ruleset").textContent = state.ruleset;
+
+  const disp = Object.fromEntries(state.players.map(p => [p.pnx, p.display]));
+  $("standings").innerHTML = "<h2 style='margin-top:.8rem'>Standings</h2><ol>" +
+    state.standings.map(s => `<li>${disp[s.pnx]} &mdash; ${s.total}</li>`).join("") + "</ol>";
+  renderEditControls();
+}
+
+// Populate the "Edit a score" round/player pickers: only entered rounds,
+// and never the round's winner (their 0* is fixed by rule).
+function renderEditControls() {
+  const entered = state.rounds.filter(r => state.winners[r] !== null);
+  $("editround").innerHTML = entered.map(r =>
+    `<option value="${r}">Round ${r}</option>`).join("");
+  refreshEditPlayers();
+}
+
+function refreshEditPlayers() {
+  const r = $("editround").value;
+  $("editplayer").innerHTML = state.players
+    .filter(p => p.pnx !== state.winners[r])
+    .map(p => `<option value="${p.pnx}">${p.display} (${p.pnx})</option>`).join("");
+}
+
+function renderEntry() {
+  const next = state.rounds.find(r => state.winners[r] === null);
+  $("round").innerHTML = state.rounds.map(r =>
+    `<option value="${r}" ${r === next ? "selected" : ""}>${r}${state.winners[r] !== null ? " (entered)" : ""}</option>`
+  ).join("");
+  $("roundlabel").textContent = next ? `— next: ${next} cards` : "— all rounds entered";
+  $("winner").innerHTML = state.players.map(p =>
+    `<option value="${p.pnx}">${p.display} (${p.pnx})</option>`).join("");
+  renderDealer();
+  renderScoreInputs();
+}
+
+// Entry order IS the seating order, so the dealer rotates through the player
+// list as the rounds advance: round 3 -> seat 0, round 4 -> seat 1, ...
+// Derived at display time, stored nowhere (same philosophy as the asterisk).
+function renderDealer() {
+  const r = parseInt($("round").value);
+  const dealer = state.players[state.rounds.indexOf(r) % state.players.length];
+  $("dealer").textContent = `Dealer this round: ${dealer.display} (${dealer.pnx})`;
+}
+
+function renderScoreInputs(focusFirst) {
+  // Seating order continues from the seat AFTER the winner, wrapping around:
+  // the winner goes out, then the others complete their turns in table order.
+  const seats = state.players.map(p => p.pnx);
+  const w = seats.indexOf($("winner").value);
+  const order = seats.map((_, i) => state.players[(w + 1 + i) % seats.length])
+                     .filter(p => p.pnx !== $("winner").value);
+  // Smart zero via placeholder: the box is truly empty with a gray ghost "0",
+  // so typed digits stand alone (no appending — iOS Safari ignores select()
+  // on number inputs) and an empty box records as 0 on Enter.
+  $("scoreinputs").innerHTML = order.map(p =>
+    `<div class="scorerow"><span>${p.display} (${p.pnx})</span>
+     <input type="number" min="0" placeholder="0" inputmode="numeric" data-pnx="${p.pnx}"></div>`
+  ).join("");
+
+  // Enter hops to the next box; on the last box, Enter records the round.
+  const inputs = [...$("scoreinputs").querySelectorAll("input")];
+  inputs.forEach((inp, i) => {
+    inp.addEventListener("keydown", ev => {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      if (i + 1 < inputs.length) inputs[i + 1].focus();
+      else $("record").click();
+    });
+  });
+  if (focusFirst && inputs.length) inputs[0].focus();
+}
+
+function show() {
+  $("setup").classList.toggle("hidden", state.active);
+  $("saved").classList.toggle("hidden", state.active);
+  $("sheet").classList.toggle("hidden", !state.active);
+  $("entry").classList.toggle("hidden", !state.active);
+  if (state.active) {
+    renderGrid(); renderEntry();
+    lastNames = state.players.map(p => p.name);  // remember for a rematch
+  } else {
+    loadSavedGames();
+  }
+}
+
+// ---- Saved games (list / view / delete / rematch) -------------------------
+
+let lastNames = [];   // the roster of the game most recently on screen
+
+// Read every saved game out of localStorage. The port of the server's
+// /api/games route: a corrupt entry is reported, never allowed to break the list.
+function savedGames() {
+  return listGameKeys().map(key => {
+    try {
+      const data = JSON.parse(localStorage.getItem(key));
+      return {
+        file: key,
+        created: data.created || "?",
+        label: data.label || "",
+        players: data.players.map(p => p.pnx),
+        names: data.players.map(p => p.player_id),
+      };
+    } catch (e) {
+      return { file: key, error: e.message };
+    }
+  });
+}
+
+function loadSavedGames() {
+  try {
+    const games = savedGames();
+    renderGameList(games);
+    // Rematch convenience: an empty names box is pre-filled with the roster
+    // of the last game (this session's, or the newest saved game).
+    if (!$("names").value.trim()) {
+      const fill = lastNames.length ? lastNames
+        : (games.length ? games[games.length - 1].names || [] : []);
+      if (fill.length) {
+        $("names").value = fill.join("\n");
+        $("prefillmsg").textContent = "Pre-filled with the last game's players — edit freely.";
+      }
+    }
+  } catch (e) { err(e.message); }
+}
+
+function renderGameList(games) {
+  if (!games.length) {
+    $("gamelist").textContent = "No saved games yet.";
+    return;
+  }
+  $("gamelist").innerHTML = games.map(g => g.error
+    ? `<div class="row" style="margin:.25rem 0">${g.file} &mdash; unreadable (${g.error})</div>`
+    : `<div class="row" style="margin:.25rem 0">
+         <button class="quiet" data-view="${g.file}">View</button>
+         <button class="quiet" data-del="${g.file}">Delete</button>
+         <span>${g.file} &nbsp;|&nbsp; ${g.created} &nbsp;|&nbsp; ${g.label || "(no label)"} &nbsp;|&nbsp; ${g.players.join(", ")}</span>
+       </div>`).join("");
+}
+
+$("gamelist").onclick = ev => {
+  const view = ev.target.dataset?.view, del = ev.target.dataset?.del;
+  err();
+  try {
+    if (view) {
+      const g = snapshot(loadGame(view));
+      viewedNames = g.players.map(p => p.name);
+      $("viewertitle").textContent = view;
+      $("viewergrid").innerHTML = gridHTML(g);
+      $("viewerruleset").textContent = g.ruleset;
+      $("viewer").classList.remove("hidden");
+    } else if (del) {
+      if (!confirm(`Really delete ${del}?`)) return;
+      deleteGame(del);
+      renderGameList(savedGames());
+      $("viewer").classList.add("hidden");
+    }
+  } catch (e) { err(e.message); }
+};
+
+let viewedNames = [];
+$("closeviewer").onclick = () => $("viewer").classList.add("hidden");
+$("rematch").onclick = () => {
+  $("names").value = viewedNames.join("\n");
+  $("prefillmsg").textContent = "Players copied from the viewed game.";
+  $("names").scrollIntoView({ behavior: "smooth" });
+};
+
+$("start").onclick = () => {
+  err(); $("savemsg").textContent = "";
+  const names = $("names").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const ace = $("ace").value;
+  try {
+    sheet = ScoreSheet.fromNames(names, Ruleset.fromChoice(parseInt(ace), ace === "10both"));
+    autoSaved = false;
+    state = snapshot(sheet);
+    show();
+  } catch (e) { err(e.message); }
+};
+
+$("winner").onchange = () => renderScoreInputs(true);
+$("round").onchange = renderDealer;
+$("editround").onchange = refreshEditPlayers;
+
+$("applyedit").onclick = () => {
+  err();
+  if ($("editscore").value === "") { err("Type the new score first."); return; }
+  try {
+    sheet.setScore($("editplayer").value, parseInt($("editround").value),
+                   parseInt($("editscore").value));
+    $("editscore").value = "";
+    state = snapshot(sheet);
+    renderGrid();
+  } catch (e) { err(e.message); }
+};
+
+$("record").onclick = () => {
+  err();
+  const scores = {};
+  for (const inp of $("scoreinputs").querySelectorAll("input"))
+    scores[inp.dataset.pnx] = parseInt(inp.value || "0");
+  try {
+    sheet.recordRound(parseInt($("round").value), scores, $("winner").value);
+    // Auto-save once, when the eleventh round lands — the same rule the server
+    // applied, so a finished game is never lost to a closed tab.
+    if (!autoSaved && enteredRounds(sheet).length === ROUNDS.length) {
+      $("savemsg").textContent = `Game complete — saved as ${saveGame(sheet)}`;
+      autoSaved = true;
+    }
+    state = snapshot(sheet);
+    show();
+  } catch (e) { err(e.message); }
+};
+
+$("save").onclick = () => {
+  err();
+  try {
+    $("savemsg").textContent = `Saved as ${saveGame(sheet)}`;
+  } catch (e) { err(e.message); }
+};
+
+$("newgame").onclick = () => {
+  sheet = null;
+  state = { active: false, rounds: ROUNDS };
+  // Keep the roster: the same crowd usually plays again. The box is fully
+  // editable, so dropping or adding a player is one line of typing.
+  $("names").value = lastNames.join("\n");
+  $("prefillmsg").textContent = lastNames.length
+    ? "Pre-filled with the last game's players — edit freely." : "";
+  $("savemsg").textContent = "";
+  show();
+};
+
+// No game in progress on first load: there is no server holding one.
+state = { active: false, rounds: ROUNDS };
+show();
+</script>
+</body>
+</html>
