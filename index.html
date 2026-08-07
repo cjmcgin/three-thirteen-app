@@ -109,22 +109,32 @@
     </div>
   </section>
 
-  <!-- Saved games (the terminal's [l]ist / [v]iew / [d]elete menu) -->
-  <section class="card hidden" id="saved">
-    <h2>Saved games</h2>
-    <div id="gamelist" class="muted">Loading&hellip;</div>
-    <div id="viewer" class="hidden" style="margin-top:.8rem">
-      <h2 id="viewertitle"></h2>
-      <div class="gridwrap"><table id="viewergrid"></table></div>
-      <p class="muted" id="viewerruleset"></p>
-      <div class="row" style="margin-top:.6rem">
-        <button class="quiet" id="closeviewer">Close</button>
-        <button class="quiet" id="rematch">Play again with these players</button>
+  <!-- Saved games (the terminal's [l]ist / [v]iew / [d]elete menu).
+       Reachable AT ALL TIMES, including mid-game. The terminal's menu is modal,
+       so [l]ist / [v]iew / [d]elete are always available; the first web version
+       collapsed that menu into "show whatever is not the current game", which
+       quietly made the history unreachable while playing — and hid it at the
+       very moment a finished game auto-saves. Here it is merely COLLAPSED
+       during a game, using the same disclosure pattern as "Edit a score". -->
+  <section class="card" id="saved">
+    <details id="savedwrap">
+      <summary style="cursor:pointer;font-size:1rem;font-weight:600">Saved games</summary>
+      <div style="margin-top:.6rem">
+        <div id="gamelist" class="muted">Loading&hellip;</div>
+        <div id="viewer" class="hidden" style="margin-top:.8rem">
+          <h2 id="viewertitle"></h2>
+          <div class="gridwrap"><table id="viewergrid"></table></div>
+          <p class="muted" id="viewerruleset"></p>
+          <div class="row" style="margin-top:.6rem">
+            <button class="quiet" id="closeviewer">Close</button>
+            <button class="quiet" id="rematch">Play again with these players</button>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:.8rem">
+          Games are stored in this browser only. Another device keeps its own.
+        </p>
       </div>
-    </div>
-    <p class="muted" style="margin-top:.8rem">
-      Games are stored in this browser only. Another device keeps its own.
-    </p>
+    </details>
   </section>
 
   <!-- Scoresheet -->
@@ -173,6 +183,7 @@
 let sheet = null;        // the live ScoreSheet, or null between games
 let state = null;        // the flat snapshot the rendering code reads
 let autoSaved = false;   // so a later score edit doesn't write a second game
+let prevActive = null;   // last active/inactive state, so show() can spot changes
 
 const $ = id => document.getElementById(id);
 const err = msg => { $("error").textContent = msg || ""; };
@@ -296,14 +307,21 @@ function renderScoreInputs(focusFirst) {
 
 function show() {
   $("setup").classList.toggle("hidden", state.active);
-  $("saved").classList.toggle("hidden", state.active);
   $("sheet").classList.toggle("hidden", !state.active);
   $("entry").classList.toggle("hidden", !state.active);
+  // The saved-games card is never hidden — only collapsed while a game is on
+  // screen, so the history stays one tap away mid-game. Set only when the
+  // active/inactive state actually CHANGES: show() also runs after every
+  // recorded round, and forcing it closed there would snap the panel shut
+  // under someone who had just opened it.
+  if (prevActive !== state.active) {
+    $("savedwrap").open = !state.active;
+    prevActive = state.active;
+  }
+  loadSavedGames();
   if (state.active) {
     renderGrid(); renderEntry();
     lastNames = state.players.map(p => p.name);  // remember for a rematch
-  } else {
-    loadSavedGames();
   }
 }
 
@@ -335,8 +353,9 @@ function loadSavedGames() {
     const games = savedGames();
     renderGameList(games);
     // Rematch convenience: an empty names box is pre-filled with the roster
-    // of the last game (this session's, or the newest saved game).
-    if (!$("names").value.trim()) {
+    // of the last game (this session's, or the newest saved game). Only between
+    // games — mid-game this runs too, and must not touch the setup form.
+    if (!state.active && !$("names").value.trim()) {
       const fill = lastNames.length ? lastNames
         : (games.length ? games[games.length - 1].names || [] : []);
       if (fill.length) {
