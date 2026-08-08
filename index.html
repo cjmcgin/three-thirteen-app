@@ -109,6 +109,56 @@
     </div>
   </section>
 
+
+  <!-- Round entry — first, because it is what you picked the phone up to do. -->
+  <section class="card hidden" id="entry">
+    <h2>Record round <span id="roundlabel"></span></h2>
+    <label for="round">Cards dealt</label>
+    <select id="round"></select>
+    <p class="muted" id="dealer"></p>
+    <label for="winner">Who went out first? (scores 0*)</label>
+    <select id="winner"></select>
+    <div id="scoreinputs"></div>
+    <div class="row" style="margin-top:.8rem">
+      <button id="record">Record round</button>
+    </div>
+  </section>
+
+  <!-- Standings — its own card, sitting between round entry and the grid.
+       It used to live INSIDE the Scoresheet card, which forced it below the
+       grid. But the standings are what the table actually listens for the
+       moment a round is recorded; the grid is consulted later, and mostly
+       just to count who went out first. Hence the running order:
+       Record round -> Standings -> Scoresheet. -->
+  <section class="card hidden" id="standingscard">
+    <h2>Standings <span class="muted" style="font-weight:400">&mdash; lowest total wins</span></h2>
+    <div id="standings"></div>
+  </section>
+
+  <!-- Scoresheet -->
+  <section class="card hidden" id="sheet">
+    <h2>Scoresheet</h2>
+    <div class="gridwrap"><table id="grid"></table></div>
+    <p class="muted" id="ruleset"></p>
+    <p class="muted">* = went out first that round &middot; low total wins</p>
+    <div class="row" style="margin-top:.8rem">
+      <button class="quiet" id="save">Save game</button>
+      <button class="quiet" id="newgame">New game</button>
+      <span class="muted" id="savemsg"></span>
+    </div>
+    <!-- Edit a score (the terminal's [e] menu): only entered rounds, never the winner -->
+    <details style="margin-top:.8rem">
+      <summary class="muted" style="cursor:pointer">Edit a score</summary>
+      <div class="row" style="margin-top:.5rem">
+        <select id="editround" style="width:auto"></select>
+        <select id="editplayer" style="width:auto"></select>
+        <input type="number" id="editscore" min="0" placeholder="new score"
+               inputmode="numeric" style="width:7rem">
+        <button class="quiet" id="applyedit">Apply</button>
+      </div>
+    </details>
+  </section>
+
   <!-- Saved games (the terminal's [l]ist / [v]iew / [d]elete menu).
        Reachable AT ALL TIMES, including mid-game. The terminal's menu is modal,
        so [l]ist / [v]iew / [d]elete are always available; the first web version
@@ -135,45 +185,6 @@
         </p>
       </div>
     </details>
-  </section>
-
-  <!-- Scoresheet -->
-  <section class="card hidden" id="sheet">
-    <h2>Scoresheet</h2>
-    <div class="gridwrap"><table id="grid"></table></div>
-    <p class="muted" id="ruleset"></p>
-    <p class="muted">* = went out first that round &middot; low total wins</p>
-    <div id="standings"></div>
-    <div class="row" style="margin-top:.8rem">
-      <button class="quiet" id="save">Save game</button>
-      <button class="quiet" id="newgame">New game</button>
-      <span class="muted" id="savemsg"></span>
-    </div>
-    <!-- Edit a score (the terminal's [e] menu): only entered rounds, never the winner -->
-    <details style="margin-top:.8rem">
-      <summary class="muted" style="cursor:pointer">Edit a score</summary>
-      <div class="row" style="margin-top:.5rem">
-        <select id="editround" style="width:auto"></select>
-        <select id="editplayer" style="width:auto"></select>
-        <input type="number" id="editscore" min="0" placeholder="new score"
-               inputmode="numeric" style="width:7rem">
-        <button class="quiet" id="applyedit">Apply</button>
-      </div>
-    </details>
-  </section>
-
-  <!-- Round entry -->
-  <section class="card hidden" id="entry">
-    <h2>Record round <span id="roundlabel"></span></h2>
-    <label for="round">Cards dealt</label>
-    <select id="round"></select>
-    <p class="muted" id="dealer"></p>
-    <label for="winner">Who went out first? (scores 0*)</label>
-    <select id="winner"></select>
-    <div id="scoreinputs"></div>
-    <div class="row" style="margin-top:.8rem">
-      <button id="record">Record round</button>
-    </div>
   </section>
 </main>
 
@@ -234,8 +245,10 @@ function renderGrid() {
   $("grid").innerHTML = gridHTML(state);
   $("ruleset").textContent = state.ruleset;
 
+  // Standings live in their own card now, which supplies the heading — this
+  // only fills the list.
   const disp = Object.fromEntries(state.players.map(p => [p.pnx, p.display]));
-  $("standings").innerHTML = "<h2 style='margin-top:.8rem'>Standings</h2><ol>" +
+  $("standings").innerHTML = "<ol>" +
     state.standings.map(s => `<li>${disp[s.pnx]} &mdash; ${s.total}</li>`).join("") + "</ol>";
   renderEditControls();
 }
@@ -334,6 +347,7 @@ function renderScoreInputs(focusFirst) {
 function show() {
   $("setup").classList.toggle("hidden", state.active);
   $("sheet").classList.toggle("hidden", !state.active);
+  $("standingscard").classList.toggle("hidden", !state.active);
   $("entry").classList.toggle("hidden", !state.active);
   // The saved-games card is never hidden — only collapsed while a game is on
   // screen, so the history stays one tap away mid-game. Set only when the
