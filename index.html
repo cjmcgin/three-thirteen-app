@@ -146,16 +146,38 @@
       <button class="quiet" id="newgame">New game</button>
       <span class="muted" id="savemsg"></span>
     </div>
-    <!-- Edit a score (the terminal's [e] menu): only entered rounds, never the winner -->
+    <!-- Fix a round. Two separate operations, because they are genuinely
+         different things:
+
+           * Change a score  — any non-winner's number.
+           * Change who went out first — moves the 0*. This needs a fact the
+             game never captured: what the previously-marked player was
+             actually holding. Their 0 was a RULE (going out means zero), not
+             a measurement, so it has to be supplied, not derived.
+
+         The winner is deliberately absent from the "change a score" list: you
+         cannot give a starred player a non-zero score without contradicting
+         the star. Move the star first, and this control asks for the number. -->
     <details style="margin-top:.8rem">
-      <summary class="muted" style="cursor:pointer">Edit a score</summary>
-      <div class="row" style="margin-top:.5rem">
+      <summary class="muted" style="cursor:pointer">Fix a round</summary>
+
+      <p class="muted" style="margin:.7rem 0 .2rem"><b>Change a score</b></p>
+      <div class="row">
         <select id="editround" style="width:auto"></select>
         <select id="editplayer" style="width:auto"></select>
         <input type="number" id="editscore" min="0" placeholder="new score"
                inputmode="numeric" style="width:7rem">
         <button class="quiet" id="applyedit">Apply</button>
       </div>
+
+      <p class="muted" style="margin:1rem 0 .2rem"><b>Change who went out first (the 0*)</b></p>
+      <div class="row">
+        <select id="winround" style="width:auto"></select>
+        <select id="winplayer" style="width:auto"></select>
+        <input type="number" id="winoldscore" min="0" inputmode="numeric" style="width:9rem">
+        <button class="quiet" id="applywinner">Apply</button>
+      </div>
+      <p class="muted" id="winnote" style="margin:.35rem 0 0"></p>
     </details>
   </section>
 
@@ -270,20 +292,48 @@ function renderGrid() {
   renderEditControls();
 }
 
-// Populate the "Edit a score" round/player pickers: only entered rounds,
-// and never the round's winner (their 0* is fixed by rule).
+// Populate both "Fix a round" controls. Only entered rounds are offered, and
+// the round pickers keep their current selection across a re-render so applying
+// one fix does not bounce you back to another round.
 function renderEditControls() {
   const entered = state.rounds.filter(r => state.winners[r] !== null);
-  $("editround").innerHTML = entered.map(r =>
-    `<option value="${r}">Round ${r}</option>`).join("");
+  const options = entered.map(r => `<option value="${r}">${r} cards</option>`).join("");
+
+  for (const id of ["editround", "winround"]) {
+    const keep = $(id).value;
+    $(id).innerHTML = options;
+    if (entered.includes(parseInt(keep))) $(id).value = keep;
+  }
   refreshEditPlayers();
+  refreshWinnerControls();
 }
 
+// "Change a score" never lists the round's winner: a starred player's 0 is
+// fixed by rule, and a starred non-zero score would contradict itself.
 function refreshEditPlayers() {
   const r = $("editround").value;
   $("editplayer").innerHTML = state.players
     .filter(p => p.pnx !== state.winners[r])
     .map(p => `<option value="${p.pnx}">${p.display} (${p.pnx})</option>`).join("");
+}
+
+const displayOf = pnx =>
+  (state.players.find(p => p.pnx === pnx) || {}).display || pnx;
+
+// "Change who went out first" lists EVERY player, with the current holder of
+// the 0* preselected. Moving the star leaves the previous holder without a
+// score — the game never recorded one, because the rule forced it to 0 — so
+// this control also asks for that number.
+function refreshWinnerControls() {
+  const r = parseInt($("winround").value);
+  const current = state.winners[r];
+  $("winplayer").innerHTML = state.players.map(p =>
+    `<option value="${p.pnx}"${p.pnx === current ? " selected" : ""}>${p.display} (${p.pnx})</option>`
+  ).join("");
+  $("winoldscore").placeholder = `${displayOf(current)}'s score`;
+  $("winnote").textContent =
+    `${displayOf(current)} has the 0* for the ${r}-card round. Pick who really went out, ` +
+    `then enter what ${displayOf(current)} was actually holding.`;
 }
 
 function renderEntry() {
@@ -482,6 +532,7 @@ $("winner").onchange = () => renderScoreInputs(true);
 // must rebuild them — otherwise they would still show the previous round's data.
 $("round").onchange = () => { renderDealer(); renderScoreInputs(); };
 $("editround").onchange = refreshEditPlayers;
+$("winround").onchange = refreshWinnerControls;
 
 $("applyedit").onclick = () => {
   err();
@@ -492,6 +543,34 @@ $("applyedit").onclick = () => {
     $("editscore").value = "";
     state = snapshot(sheet);
     renderGrid();
+  } catch (e) { err(e.message); }
+};
+
+// Move the 0* to whoever actually went out, and give the previous holder the
+// score they were really carrying. setWinner zeroes the new winner and moves
+// the star; setScore then supplies the fact the game never had. This is the
+// exact sequence proved by TestWinnerCorrection in both test suites.
+$("applywinner").onclick = () => {
+  err();
+  const r = parseInt($("winround").value);
+  const newWinner = $("winplayer").value;
+  const oldWinner = state.winners[r];
+
+  if (newWinner === oldWinner) {
+    err(`${displayOf(oldWinner)} already has the 0* for the ${r}-card round.`);
+    return;
+  }
+  if ($("winoldscore").value === "") {
+    err(`Enter what ${displayOf(oldWinner)} was holding in the ${r}-card round first.`);
+    return;
+  }
+  try {
+    sheet.setWinner(r, newWinner);
+    sheet.setScore(oldWinner, r, parseInt($("winoldscore").value));
+    $("winoldscore").value = "";
+    state = snapshot(sheet);
+    renderGrid();
+    renderEntry();   // the dealer line and score boxes depend on the winner
   } catch (e) { err(e.message); }
 };
 
