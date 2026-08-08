@@ -284,13 +284,31 @@ function renderScoreInputs(focusFirst) {
   const w = seats.indexOf($("winner").value);
   const order = seats.map((_, i) => state.players[(w + 1 + i) % seats.length])
                      .filter(p => p.pnx !== $("winner").value);
-  // Smart zero via placeholder: the box is truly empty with a gray ghost "0",
-  // so typed digits stand alone (no appending — iOS Safari ignores select()
-  // on number inputs) and an empty box records as 0 on Enter.
-  $("scoreinputs").innerHTML = order.map(p =>
-    `<div class="scorerow"><span>${p.display} (${p.pnx})</span>
-     <input type="number" min="0" placeholder="0" inputmode="numeric" data-pnx="${p.pnx}"></div>`
-  ).join("");
+  // RE-RECORDING AN ENTERED ROUND MUST NOT WIPE IT. Every box is prefilled
+  // with what is already on record, so correcting one thing cannot silently
+  // zero everything else.
+  //
+  // The one exception is the player who was previously marked as the winner.
+  // Their 0 is a RULE (winners score 0), not a measurement of what they were
+  // holding — so when the asterisk moves to someone else, that 0 is the one
+  // number the game never actually captured. Their box is left EMPTY and
+  // flagged, because it must be supplied rather than inherited.
+  const rnum = parseInt($("round").value);
+  const prevWinner = state.winners[rnum];
+  const entered = prevWinner !== null && prevWinner !== undefined;
+
+  // Smart zero via placeholder: an empty box shows a gray ghost "0", so typed
+  // digits stand alone (no appending — iOS Safari ignores select() on number
+  // inputs) and an empty box still records as 0 on Enter.
+  $("scoreinputs").innerHTML = order.map(p => {
+    const mustSupply = entered && p.pnx === prevWinner;
+    const value = entered && !mustSupply ? state.scores[p.pnx][rnum] : "";
+    const note = mustSupply
+      ? ` <span class="muted">&mdash; was marked out; enter their score</span>` : "";
+    return `<div class="scorerow"><span>${p.display} (${p.pnx})${note}</span>
+     <input type="number" min="0" placeholder="0" inputmode="numeric"
+            data-pnx="${p.pnx}" value="${value}"></div>`;
+  }).join("");
 
   // Enter hops to the next box; on the last box, Enter records the round.
   const inputs = [...$("scoreinputs").querySelectorAll("input")];
@@ -302,7 +320,9 @@ function renderScoreInputs(focusFirst) {
       else $("record").click();
     });
   });
-  if (focusFirst && inputs.length) inputs[0].focus();
+  // Focus the first EMPTY box. On a fresh round that is the first player; on a
+  // re-record it is the ex-winner's box — exactly the one needing a value.
+  if (focusFirst && inputs.length) (inputs.find(i => i.value === "") || inputs[0]).focus();
 }
 
 function show() {
@@ -421,7 +441,9 @@ $("start").onclick = () => {
 };
 
 $("winner").onchange = () => renderScoreInputs(true);
-$("round").onchange = renderDealer;
+// The score boxes are prefilled from the SELECTED round, so changing the round
+// must rebuild them — otherwise they would still show the previous round's data.
+$("round").onchange = () => { renderDealer(); renderScoreInputs(); };
 $("editround").onchange = refreshEditPlayers;
 
 $("applyedit").onclick = () => {

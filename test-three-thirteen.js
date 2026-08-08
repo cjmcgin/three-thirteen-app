@@ -2,7 +2,7 @@
  * Tests for the Three Thirteen scoring engine — JavaScript port.
  *
  * PORT, NOT FORK. `test_three_thirteen.py` is the functional spec; this file
- * re-expresses all 44 of its tests in JavaScript, in the same order, under the
+ * re-expresses all 47 of its tests in JavaScript, in the same order, under the
  * same suite names. When a rule changes, it changes in Python first and is
  * ported here — never the other way round. See DECISIONS.md (Aug 7, 2026).
  *
@@ -432,6 +432,56 @@ describe("TestAsteriskAndLeader", () => {
     const sheet = ScoreSheet.fromNames(["Alice Jones", "Bob Smith"]);
     sheet.recordRound(3, { AJ: 20 }, "BS"); // Bob 0, Alice 20
     assertEqual(sheet.leader(), "BS");
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* TestWinnerCorrection — fixing a round recorded with the wrong winner */
+/* ------------------------------------------------------------------ */
+
+describe("TestWinnerCorrection", () => {
+  // Real incident (Aug 8, 2026): a scorekeeper picked the wrong player as
+  // having gone out and only noticed after the round was recorded. The engine
+  // already supports the correction; these tests pin down what a correct fix
+  // looks like, so the drivers have a spec to satisfy.
+  //
+  // The subtlety: the mis-marked player's 0 is a RULE (winners score 0), not a
+  // measurement of what they held. Correcting the winner therefore needs a fact
+  // the game never captured — the old winner's real score — and it must be
+  // supplied, not derived.
+  let sheet;
+  setUp(() => {
+    sheet = ScoreSheet.fromNames(["Ann Lee", "Bob Cox", "Dee Ash", "Eve Ray"]);
+    // Dee actually went out first, but Bob was recorded as the winner.
+    sheet.recordRound(3, { AL: 12, DA: 7, ER: 9 }, "BC");
+  });
+
+  it("correction moves winner and leaves other scores alone", () => {
+    sheet.setWinner(3, "DA");     // the player who really went out
+    sheet.setScore("BC", 3, 11);  // what Bob was actually holding
+    assertEqual(sheet.winners[3], "DA");
+    assertEqual(sheet.scores["DA"][3], 0);   // winner forced to 0
+    assertEqual(sheet.scores["BC"][3], 11);  // ex-winner's real score
+    assertEqual(sheet.scores["AL"][3], 12);  // untouched
+    assertEqual(sheet.scores["ER"][3], 9);   // untouched
+  });
+
+  it("only the corrected winner is starred", () => {
+    sheet.setWinner(3, "DA");
+    sheet.setScore("BC", 3, 11);
+    const out = sheet.render();
+    assertIn("0*", lineStartingWith(out, "DA"));    // the real winner is starred
+    assertNotIn("*", lineStartingWith(out, "BC"));  // the mis-marked player is not
+  });
+
+  it("correction survives save and load", () => {
+    sheet.setWinner(3, "DA");
+    sheet.setScore("BC", 3, 11);
+    const store = new MemoryStore();
+    const reloaded = loadGame(saveGame(sheet, null, store), store);
+    assertEqual(reloaded.winners[3], "DA");
+    assertEqual(reloaded.scores["BC"][3], 11);
+    assertEqual(reloaded.scores["DA"][3], 0);
   });
 });
 
