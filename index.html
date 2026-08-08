@@ -186,6 +186,23 @@
       </div>
     </details>
   </section>
+
+  <!-- Build stamp.
+       Derived from document.lastModified, NOT from a hardcoded string. Two
+       reasons that matters:
+
+         1. Nothing has to be remembered. A hardcoded version is only correct
+            until someone forgets to bump it, and a stamp that lies is worse
+            than no stamp.
+
+         2. It reports the copy you are ACTUALLY RUNNING. document.lastModified
+            is the Last-Modified header of the page this browser loaded — so if
+            Safari served a stale cached copy, this shows the OLD date. That is
+            precisely the question being answered: "did my app update?"
+
+       Caveat: it tracks index.html only. A publish that changed nothing but a
+       .js file would leave the stamp where it was. -->
+  <p class="muted" id="build" style="text-align:center;margin:.2rem 0 0"></p>
 </main>
 
 <script src="three-thirteen.js"></script>
@@ -514,6 +531,17 @@ $("newgame").onclick = () => {
   $("savemsg").textContent = "";
   show();
 };
+
+// Build stamp. document.lastModified is a LOCAL-time string, so no timezone
+// conversion is needed — it already reads in the phone's own clock.
+(() => {
+  const when = new Date(document.lastModified);
+  $("build").textContent = isNaN(when.getTime()) ? "" :
+    "build " + when.toLocaleString(undefined, {
+      year: "numeric", month: "short", day: "numeric",
+      hour: "2-digit", minute: "2-digit",
+    });
+})();
 
 // No game in progress on first load: there is no server holding one.
 state = { active: false, rounds: ROUNDS };
