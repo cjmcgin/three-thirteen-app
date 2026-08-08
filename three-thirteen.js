@@ -496,6 +496,36 @@ class ScoreSheet {
   }
 
   /**
+   * The pnx of the player who deals a given round.
+   *
+   * SEATING ORDER IS THE ORDER PLAYERS WERE ENTERED, and the deal rotates one
+   * seat per round: the 3-card round is dealt by the first seat, the 4-card
+   * round by the second, wrapping round the table at the end. So with six
+   * players the first seat also deals the 9-card round.
+   *
+   * A WARNING ABOUT TWO DIFFERENT "ROUND NUMBERS". This engine keys rounds by
+   * the number of CARDS DEALT (3..13) and, unhelpfully, calls that the round
+   * number. Players at the table count rounds 1..11: their round 1 is the
+   * 3-card round, their round 11 is the 13-card round. The two scales differ
+   * by 2 and must never be confused.
+   *
+   * Drivers should therefore say "9 cards", not "round 9" — the card count is
+   * what players actually track, because the hand size sets that round's wild
+   * card. Where an ordinal is genuinely wanted, it is roundNumber - 2.
+   *
+   * Derived, never stored — the same philosophy as the asterisk. Reseating the
+   * players changes every dealer automatically.
+   */
+  dealerForRound(roundNumber) {
+    if (!ROUNDS.includes(roundNumber)) {
+      throw new ValueError(
+        `Round must be ${ROUNDS[0]}..${ROUNDS[ROUNDS.length - 1]} (got ${roundNumber}).`
+      );
+    }
+    return this.players[ROUNDS.indexOf(roundNumber) % this.players.length].pnx;
+  }
+
+  /**
    * Map each player's pnx to a friendly first-name label for reading aloud.
    *
    * Derived from the full names at call time (like the asterisk in render()),

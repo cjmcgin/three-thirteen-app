@@ -2,7 +2,7 @@
  * Tests for the Three Thirteen scoring engine — JavaScript port.
  *
  * PORT, NOT FORK. `test_three_thirteen.py` is the functional spec; this file
- * re-expresses all 47 of its tests in JavaScript, in the same order, under the
+ * re-expresses all 51 of its tests in JavaScript, in the same order, under the
  * same suite names. When a rule changes, it changes in Python first and is
  * ported here — never the other way round. See DECISIONS.md (Aug 7, 2026).
  *
@@ -432,6 +432,53 @@ describe("TestAsteriskAndLeader", () => {
     const sheet = ScoreSheet.fromNames(["Alice Jones", "Bob Smith"]);
     sheet.recordRound(3, { AJ: 20 }, "BS"); // Bob 0, Alice 20
     assertEqual(sheet.leader(), "BS");
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* TestDealerRotation — who deals which round                          */
+/* ------------------------------------------------------------------ */
+
+describe("TestDealerRotation", () => {
+  // The deal rotates one seat per round, and seating order is the order the
+  // players were entered. This used to live only in the web drivers, computed
+  // twice and known to neither engine; it belongs in the engine so there is one
+  // rule in one place. Two scales exist and must not be confused: the engine
+  // keys rounds by CARDS DEALT (3..13); players count rounds 1..11, so their
+  // round 1 is the 3-card round. Drivers say "9 cards", never "round 9".
+
+  it("six players rotate and wrap", () => {
+    const sheet = ScoreSheet.fromNames(
+      ["Ann Lee", "Bob Cox", "Dee Ash", "Eve Ray", "Fay Ito", "Gus Poe"]
+    );
+    const expected = {
+      3: "AL", 4: "BC", 5: "DA", 6: "ER", 7: "FI", 8: "GP",
+      9: "AL", 10: "BC", 11: "DA", 12: "ER", 13: "FI",
+    };
+    for (const r of ROUNDS) {
+      assertEqual(sheet.dealerForRound(r), expected[r], `round ${r}`);
+    }
+  });
+
+  it("two players alternate", () => {
+    const sheet = ScoreSheet.fromNames(["Ann Lee", "Bob Cox"]);
+    for (const r of ROUNDS) {
+      assertEqual(sheet.dealerForRound(r), r % 2 ? "AL" : "BC", `round ${r}`);
+    }
+  });
+
+  it("seating order determines the dealer", () => {
+    // Same people, different seats -> different dealer for the same round.
+    const a = ScoreSheet.fromNames(["Ann Lee", "Bob Cox", "Dee Ash"]);
+    const b = ScoreSheet.fromNames(["Dee Ash", "Ann Lee", "Bob Cox"]);
+    assertEqual(a.dealerForRound(3), "AL");
+    assertEqual(b.dealerForRound(3), "DA");
+  });
+
+  it("invalid round rejected", () => {
+    const sheet = ScoreSheet.fromNames(["Ann Lee", "Bob Cox"]);
+    assertRaises(ValueError, () => sheet.dealerForRound(2));
+    assertRaises(ValueError, () => sheet.dealerForRound(14));
   });
 });
 

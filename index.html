@@ -165,7 +165,7 @@
   <!-- Round entry -->
   <section class="card hidden" id="entry">
     <h2>Record round <span id="roundlabel"></span></h2>
-    <label for="round">Round (cards dealt)</label>
+    <label for="round">Cards dealt</label>
     <select id="round"></select>
     <p class="muted" id="dealer"></p>
     <label for="winner">Who went out first? (scores 0*)</label>
@@ -258,8 +258,9 @@ function refreshEditPlayers() {
 
 function renderEntry() {
   const next = state.rounds.find(r => state.winners[r] === null);
+  // Options read "9 cards", not "9" — the card count is what players track.
   $("round").innerHTML = state.rounds.map(r =>
-    `<option value="${r}" ${r === next ? "selected" : ""}>${r}${state.winners[r] !== null ? " (entered)" : ""}</option>`
+    `<option value="${r}" ${r === next ? "selected" : ""}>${r} cards${state.winners[r] !== null ? " (entered)" : ""}</option>`
   ).join("");
   $("roundlabel").textContent = next ? `— next: ${next} cards` : "— all rounds entered";
   $("winner").innerHTML = state.players.map(p =>
@@ -268,13 +269,18 @@ function renderEntry() {
   renderScoreInputs();
 }
 
-// Entry order IS the seating order, so the dealer rotates through the player
-// list as the rounds advance: round 3 -> seat 0, round 4 -> seat 1, ...
-// Derived at display time, stored nowhere (same philosophy as the asterisk).
+// The dealer rotation now lives in the ENGINE (dealerForRound), so this driver
+// no longer keeps its own copy of the rule.
+//
+// Wording: the engine keys rounds by cards dealt (3..13), but players count
+// rounds 1..11 and think in CARDS, because the hand size sets that round's wild
+// card. So lead with the card count and give the ordinal as context.
 function renderDealer() {
   const r = parseInt($("round").value);
-  const dealer = state.players[state.rounds.indexOf(r) % state.players.length];
-  $("dealer").textContent = `Dealer this round: ${dealer.display} (${dealer.pnx})`;
+  const pnx = sheet.dealerForRound(r);
+  const dealer = state.players.find(p => p.pnx === pnx);
+  $("dealer").textContent =
+    `${dealer.display} deals ${r} cards — round ${r - 2} of ${ROUNDS.length}`;
 }
 
 function renderScoreInputs(focusFirst) {
