@@ -1,0 +1,5 @@
+# Private to this Mac: this repository is public and its main branch is the live site.
+*.docx
+.backups/
+.claude/
+.DS_Store
