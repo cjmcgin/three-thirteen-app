@@ -10,8 +10,9 @@ The effort in progress is **voice score entry**, run under the Project Kickoff P
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 18, 2026, with the button in the session, so the answer has no stamp. The frame is in the notes document, under the prompt stamped 2026-12-18 16:12:52.
 - **The trial page is live** since December 18, 2026: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`).
-- **Run 1 is done** (12/18, 4:46 PM, Safari 27.3), but in a browser tab and not from the Home Screen icon. Its findings are below, under "What Run 1 showed".
-- **Next is Run 3, from the icon:** eight button readings with the fix, one of them after locking the phone, then one by the keyboard's microphone. Run 2 (a spoken word before each session) is needed only if Run 3 has readings that stay deaf after the second try.
+- **Runs 1 and 3 are done** (12/18; Safari 27.3; Run 1 in a browser tab, Run 3 from the Home Screen icon). Run 2 was replaced by Run 4. The findings are below, under "What the trial showed".
+- **Next is Run 4, the last one.** It tries up to three ways to keep the microphone working, moves to the next way by itself when a reading is deaf, forces a real pause between players, and has one reading after the phone is locked.
+- **If none of the three ways works,** the keyboard's microphone becomes the main way in, and the button waits for Apple's fix. That would change decision 1, so it goes to Chris at Gate 2.
 - **Then Gate 2 (Design).**
 - **Raw results hold family names.** They are in `trial_results/`, excluded from version control. Tests made from them use invented names.
 - **No voice code exists yet.** The work is on the local branch `voice-entry`, not pushed.
@@ -56,19 +57,33 @@ Assumed, and not objected to: no change to the scoring engine or to the Python, 
 - **Today an empty score box is recorded as 0** (`$("record").onclick` in `index.html`). Decision 4 is about this line.
 - **The live app and the trial page share one web origin,** `cjmcgin.github.io`, so in a Safari tab they share `localStorage`. The trial page must therefore never write to it.
 
-## What Run 1 showed (December 18, 2026)
+## What the trial showed (December 18, 2026)
 
-Eleven button readings and two by the keyboard's microphone, three players, in a Safari tab.
+**Speech recognition does run from the Home Screen icon.** The icon is not the problem; the iOS 27 bug is, in a tab and from the icon alike.
 
-- **Strict alternation.** Every odd reading was heard, and every even one was deaf. The wait made no difference: 122 seconds did not cure it, and 10 seconds after a deaf session was enough.
-- **So the state follows the last session, not the clock.** After a session that heard something, the next is deaf. After a deaf session that was stopped, the next works.
-- **The fix being tried:** when the last session heard something, open a throwaway session and stop it at `audiostart`, then start the real one. If that one is still deaf after 5 seconds, stop it and listen again without a new tap. Not yet shown to work on the phone.
-- **The numbers were all right:** 24 of 24 scores in the readings that were heard, fifteen and fifty included. They come back as digits or as words, mixed in one line ("five", "zero", "12"). "Nothing" came back as a word.
-- **The names were not always.** Of 24, 17 came back as typed. One name came back six times out of eight in a shorter spelling that sounds alike, and one came back once as a different word. With every other player matched, the leftover word can only be the leftover player: fill that box and mark it for checking.
+**When a session is deaf,** over the 22 sessions that followed another one:
+
+| What came before | Heard |
+|---|---|
+| A session that heard something, whatever the wait (7 to 122 s) | 0 of 8 |
+| A deaf session that was stopped, then 10 s of quiet or more | 7 of 7 |
+| A deaf session that was stopped, then less quiet | 1 of 7 |
+
+- **An earlier reading of Run 1 was wrong.** It said the wait made no difference. It makes none after a heard session, but after a stopped one it is what matters.
+- **Run 3's fix failed for that reason:** it cleared the microphone at the next tap and listened at once, with no quiet between. An immediate second try failed too, 4 times of 5.
+- **The fix in Run 4:** clear straight after a reading, then leave it quiet. In a game the next round is minutes away. Not yet shown to work on the phone.
+- **A likely cause, inferred and not confirmed:** after a session ends by itself, Safari keeps the microphone open (WebKit bug 331689), and a stopped one lets go of it after some seconds.
+
+**What it writes down:**
+
+- **Numbers by the button:** 27 of 27 right, fifteen and fifty included. They come back as digits or as words, mixed in one line. "Nothing" comes back as a word.
+- **Numbers by the keyboard's microphone:** 8 of 9. "Two" came back once as "do". Flag a word that is not a number; do not guess.
+- **Names:** a nickname came back right every time. One name mostly comes back in a shorter spelling that sounds alike, and one came back once as a different word. With every other player matched, the leftover word can only be the leftover player: fill that box and mark it for checking.
+- **It also hears talk at the table.** One session returned a whole sentence that was no score. The parser must fill nothing from such a line.
 - **The alternatives help with names** and also hold traps: "to" for "two", "sick" for "six".
-- **The keyboard's microphone** was right both times. It adds commas, also between a name and its score.
-- **It takes about 5 seconds** from the first word heard to the final text, for three players. Safari ended each session by itself.
-- **Not tested yet:** the Home Screen icon, a pause between players, quick speech, a nickname, and the phone locking between rounds.
+- **The keyboard** adds commas, also between a name and its score, and once a question mark.
+- **It takes about 5 seconds** from the first word heard to the final text, for three players.
+- **Not shown yet:** a real pause between players, and a locked phone. In Run 3 the log shows no sign that the phone was locked.
 
 ## Files and tests
 
