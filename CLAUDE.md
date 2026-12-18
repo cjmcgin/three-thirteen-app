@@ -9,11 +9,11 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 The effort in progress is **voice score entry**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 18, 2026, with the button in the session, so the answer has no stamp. The frame is in the notes document, under the prompt stamped 2026-12-18 16:12:52.
-- **The trial page is live** since December 18, 2026, 4:28 PM: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`). Tested here with a stand-in recognizer only. It has not been run on an iPhone yet.
-- **Next is Gate 2 (Design).** It waits on the trial: Chris runs the page from a Home Screen icon and pastes back its results.
-   - Run 1 is eleven button readings, 5 to 120 seconds apart, then two by the keyboard's microphone.
-   - Run 2 is five readings with a spoken word before each. It is needed only if Run 1 had readings that heard nothing.
-   - What he pastes holds family names: keep it in the notes document, never in this repository. Tests made from it use invented names.
+- **The trial page is live** since December 18, 2026: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`).
+- **Run 1 is done** (12/18, 4:46 PM, Safari 27.3), but in a browser tab and not from the Home Screen icon. Its findings are below, under "What Run 1 showed".
+- **Next is Run 3, from the icon:** eight button readings with the fix, one of them after locking the phone, then one by the keyboard's microphone. Run 2 (a spoken word before each session) is needed only if Run 3 has readings that stay deaf after the second try.
+- **Then Gate 2 (Design).**
+- **Raw results hold family names.** They are in `trial_results/`, excluded from version control. Tests made from them use invented names.
 - **No voice code exists yet.** The work is on the local branch `voice-entry`, not pushed.
 
 ## The goal and what "done" means
@@ -55,6 +55,20 @@ Assumed, and not objected to: no change to the scoring engine or to the Python, 
 - **Audio:** WebKit asks for recognition on the device wherever the device supports it. Otherwise the audio goes to Apple.
 - **Today an empty score box is recorded as 0** (`$("record").onclick` in `index.html`). Decision 4 is about this line.
 - **The live app and the trial page share one web origin,** `cjmcgin.github.io`, so in a Safari tab they share `localStorage`. The trial page must therefore never write to it.
+
+## What Run 1 showed (December 18, 2026)
+
+Eleven button readings and two by the keyboard's microphone, three players, in a Safari tab.
+
+- **Strict alternation.** Every odd reading was heard, and every even one was deaf. The wait made no difference: 122 seconds did not cure it, and 10 seconds after a deaf session was enough.
+- **So the state follows the last session, not the clock.** After a session that heard something, the next is deaf. After a deaf session that was stopped, the next works.
+- **The fix being tried:** when the last session heard something, open a throwaway session and stop it at `audiostart`, then start the real one. If that one is still deaf after 5 seconds, stop it and listen again without a new tap. Not yet shown to work on the phone.
+- **The numbers were all right:** 24 of 24 scores in the readings that were heard, fifteen and fifty included. They come back as digits or as words, mixed in one line ("five", "zero", "12"). "Nothing" came back as a word.
+- **The names were not always.** Of 24, 17 came back as typed. One name came back six times out of eight in a shorter spelling that sounds alike, and one came back once as a different word. With every other player matched, the leftover word can only be the leftover player: fill that box and mark it for checking.
+- **The alternatives help with names** and also hold traps: "to" for "two", "sick" for "six".
+- **The keyboard's microphone** was right both times. It adds commas, also between a name and its score.
+- **It takes about 5 seconds** from the first word heard to the final text, for three players. Safari ended each session by itself.
+- **Not tested yet:** the Home Screen icon, a pause between players, quick speech, a nickname, and the phone locking between rounds.
 
 ## Files and tests
 
