@@ -9,7 +9,11 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 The effort in progress is **voice score entry**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 18, 2026, with the button in the session, so the answer has no stamp. The frame is in the notes document, under the prompt stamped 2026-12-18 16:12:52.
-- **Next is Gate 2 (Design).** It waits on the trial: Chris runs the trial page on his iPhone and pastes back its results.
+- **The trial page is live** since December 18, 2026, 4:28 PM: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`). Tested here with a stand-in recognizer only. It has not been run on an iPhone yet.
+- **Next is Gate 2 (Design).** It waits on the trial: Chris runs the page from a Home Screen icon and pastes back its results.
+   - Run 1 is eleven button readings, 5 to 120 seconds apart, then two by the keyboard's microphone.
+   - Run 2 is five readings with a spoken word before each. It is needed only if Run 1 had readings that heard nothing.
+   - What he pastes holds family names: keep it in the notes document, never in this repository. Tests made from it use invented names.
 - **No voice code exists yet.** The work is on the local branch `voice-entry`, not pushed.
 
 ## The goal and what "done" means
