@@ -9,7 +9,9 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 The effort in progress is the **offline version**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
-- **Next is the trial on Chris's iPhone,** then Gate 2 (Design). The trial is the folder `offline/` of `~/projects/three-thirteen-trial`, served at https://cjmcgin.github.io/three-thirteen-trial/offline/
+- **The trial is live,** version 1, since December 19, 2026: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off.
+- **Next is Chris's run on his iPhone.** When he pastes his results, publish version 2 (one number in `offline/version.js`) so that he can see an update arrive. Then bring Gate 2.
+- **The design is drafted** in `SPEC.md`, not approved. Section 5 waits for the iPhone's results.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **Open question to Chris:** he spoke of two glitches and described one, a round that sometimes won't enter.
@@ -48,6 +50,8 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 - **A second tap on Record round** records the next round as all zeros. Reproduced the same way.
 - **The game in progress is held only in memory,** so it is gone when the iPhone unloads the app.
 - **The live app and the trial page share one web origin,** so in a Safari tab they share `localStorage`. The offline trial therefore stores only when opened from its own icon, and only under the key `trial-offline`, which the app never reads.
+- **The app's Browser pane refuses service workers on outside sites.** They work there on localhost. Check a published copy in a real browser.
+- **A refresh must use `cache: "reload"`.** With `"no-cache"`, two versions with the same timestamp brought back a page that had been refused.
 
 ## Files and tests
 

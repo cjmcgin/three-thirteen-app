@@ -1,0 +1,81 @@
+# Three Thirteen, offline version: functional spec
+
+**DRAFT for Gate 2, December 19, 2026.** Not approved. Section 5 waits for the trial on the iPhone.
+
+## 1. Rules
+
+### 1.1 The phone's own copy
+
+1. The phone stores a copy of every file the app needs: the page, `three-thirteen.js`, `saved-games.js` and the icon. A new file, `sw.js`, keeps that copy and answers from it.
+2. The app always opens from the stored copy, with a signal or without.
+3. After each opening, with a signal, the app fetches all of its files again in the background. It stores all of them or none.
+4. A new version is used at the next opening, never in the middle of a game.
+5. The footer keeps its build stamp, which is the date of the copy that is running, and adds "ready offline" once the copy is stored.
+
+### 1.2 The game in progress
+
+1. It is stored on the phone under its own key, `three-thirteen-current`, in the same JSON as a saved game. The list of saved games never shows it.
+2. It is stored after Start game, after every recorded round, and after every fix to a round.
+3. On opening, the app goes straight back to it.
+4. New game removes it. A finished game is still saved once, by itself, as now, and is not saved a second time after a restore.
+
+### 1.3 Entering a round
+
+1. Scores already typed survive a change of who went out first, and changing back brings back every score typed.
+2. They also survive a change to a round not yet entered. Choosing a round already entered shows what is on record.
+3. After Record round, a line beside the button says what was recorded and what is next. An error shows in the same place, where it can be seen.
+4. If every box is empty, the app asks before it records zeros for everyone. A typed 0 is not empty.
+5. One or more empty boxes beside a typed one still count as 0, as now.
+
+### 1.4 Unchanged
+
+The scoring rules, the Python engine, the saved games' keys and JSON, the address, and the icon.
+
+## 2. When something fails
+
+| What fails | What happens |
+|---|---|
+| No signal, or a weak one | The app opens from the stored copy. Nothing waits for the network |
+| The signal drops during an update | The old copy stays whole. The next opening tries again |
+| A publish is incomplete | The update is refused and the old copy stays |
+| The very first opening has no signal | The app can't open. Each person opens it once from the icon with a signal |
+| The iPhone unloads the app, or it is force-quit | The game comes back with every recorded round. Scores typed but not yet recorded are lost |
+| The phone's storage is full | The app says so. The game goes on in memory |
+| The stored game is damaged | The app says so and shows the New game screen. Saved games are not touched |
+| The iPhone clears the app's data | The games on that phone are gone. Nothing in this version prevents it |
+
+## 3. Operations
+
+- **Install, for each person:** open the link in Safari, Share, Add to Home Screen, then open the icon once with a signal and look for "ready offline" in the footer.
+- **Phones that have the icon now:** nothing to do. The next opening with a signal stores the copy. Saved games stay.
+- **Publish:** push `main`. A phone has the new version at the second opening after that.
+- **Back out:** publish a `sw.js` that deletes the stored copy and removes itself, with the old page. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal.
+- **A new file** must be added to the list in `sw.js`. A test compares that list with what the page loads, and fails if one is missing.
+- **Health:** the footer's build stamp and "ready offline".
+- **At go-live** the same files go to the `docs/` folder of the private repository, as now.
+
+## 4. Data handling
+
+- Names and scores stay on the phone. The app sends nothing; it only downloads its own files from GitHub.
+- Each phone holds its own games. Nothing is shared between phones or backed up.
+- There is no log.
+- Deleting the icon should be taken as deleting its games.
+
+## 5. The trial
+
+| # | Risk | In a desktop browser | On the iPhone |
+|---|---|---|---|
+| 1 | Opens with no connection | Passed, 12/19 | Waiting |
+| 2 | A new version arrives | Passed, 12/19, after one fix (below) | Waiting |
+| 3 | What was stored survives a force-quit | Passed for a reload with no connection, 12/19 | Waiting |
+| 4 | How long the phone keeps it | Not testable | Waiting; the first week of use will say more |
+
+**What the trial changed in the design:** the update first asked the server "changed since?". When two versions carried the same timestamp, that brought back part of a version already refused. The update now goes past the browser's own cache every time.
+
+## 6. Tests
+
+- The 51 existing tests, unchanged.
+- New, in `test-three-thirteen.js`: the stored game is written, restored and removed; it never shows among the saved games; a damaged one is reported.
+- New, the file list check of Section 3.
+- In a browser: each rule of 1.3, each row of Section 2 that can be forced, and the back-out.
+- On the iPhone, at Gate 3: the four points of "done" in CLAUDE.md.
