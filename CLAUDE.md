@@ -10,9 +10,9 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
 - **The trial is live** since December 19, 2026, version 2 since 5:47 AM that day: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
-- **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost.
-- **Next:** Chris opens the trial twice more and sees version 2 arrive. Then bring Gate 2.
-- **The design is drafted** in `SPEC.md`, not approved. In Section 5, only the arrival of an update on his iPhone is still open.
+- **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost. Version 2 arrived at the second opening (told by voice).
+- **Next is Chris's answer at Gate 2,** brought on December 19, 2026, with five decisions on the design (D1 to D5; `SPEC.md` marks D2 to D5) and one on filing the entry in the notes. No app code is built before it.
+- **The design is finished** in `SPEC.md`, not approved.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
@@ -53,6 +53,7 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 - **Reopening an entered round picks the wrong player as out first.** "Who went out first" shows the first player, not the one on record. Correcting one score there and tapping Record round moves the 0* to the first player, whose own score becomes 0, and gives the real one 0 as well. Reproduced: AA 7, BB 0*, CC 12, DD 30 became AA 0*, BB 0, CC 20, DD 30 when only CC was corrected. The likeliest cause of wrong scores so far. Confirmed in iPhone Safari (simulator).
 - **In a reopened round, typed digits are added to the old score:** 12 and then 5 became 512 in a desktop browser, and 7 and then 5 became 75 in iPhone Safari (simulator).
 - **An empty box is saved as 0 without a word.** In the simulator, a 12 sent by the test tool right after a tap never reached its box, and the round was saved with that player at 0. The same steps with the on-screen keys worked (one try), so the lost 12 is put down to the tool. The silence is the app's. Whether to ask is open for Gate 2 (`SPEC.md`, 1.3, rule 6).
+- **A fix made after the eleventh round never reaches the saved game.** The game is saved by itself once, at the eleventh round. A 5 then fixed to 40 showed 40 on the screen and 5 in the saved game (desktop browser). Another way to see scores that are not the ones entered.
 - **After a fix under "Change a score," the player goes back to the first in the list,** so a second fix can land on the wrong player.
 - **The erased scores (above) need an order he does not normally use,** scores first and then the winner.
 - **His normal order is sound.** 300 random games of 2 to 8 players, 3,300 rounds with 1,439 corrections, gave no wrong score, and the boxes always followed the seating order (desktop browser).
