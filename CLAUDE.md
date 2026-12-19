@@ -12,13 +12,15 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The trial is live** since December 19, 2026, version 2 since 5:47 AM that day: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
 - **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost. Version 2 arrived at the second opening (told by voice).
 - **Gate 2 (Design) is passed.** Chris said "Go, all defaults" on December 19, 2026, in the session. The design is `SPEC.md`. The entry is in the same notes document, as follow-up 1 to the prompt above.
-- **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 34 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6; that was before the review's fixes.
+- **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 39 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6; that was before the review's fixes.
 - **The cold review is done** (Fable 5.2 at xhigh, December 19, 2026, in a session that did not build this). It broke each rule on purpose, 25 breaks, and the tests caught every one. It fixed four faults and one unsteady test, each with a test that failed first. `SPEC.md`, Section 7, lists them, with what was left and what was not checked. Nothing was published.
 - **Gate 3 (Go-live) is under way.** Chris typed "Go, all defaults" on December 19, 2026, in the review session, so the answer has no stamp. The eight decisions are listed below, under "The eight decisions (Gate 3)".
 - **The staged copy is live** since December 19, 2026, 7:08 AM: https://cjmcgin.github.io/three-thirteen-trial/gate3/ (commit `91f33db` of `~/projects/three-thirteen-trial`). It is the five app files of commit `78a0fa9`, unchanged; all were compared with what the address serves.
 - **The run on his iPhone stopped at B12** (December 19, 2026, told by voice). Part A and steps B1 to B11 showed what the sheet says, in airplane mode. After the last force-quit, "Saved games" listed three copies of the game, a, b and c, where the sheet says one.
 - **The cause, replayed on the Mac and not yet confirmed on the phone:** two taps on the **Save game** button, which sits just above the heading "Saved games". Reopening the app makes no saved game. The button is not new; the live version has it. `SPEC.md`, Section 8.
-- **Next: Chris runs "B12 again" in `GATE3-RUNSHEET.md`** (four steps), and decides whether the button is changed before go-live or waits in the backlog. On "Passed," `main` is pushed without another ask, the live address is compared with the files, and he runs Part C on his real icon. Until then nothing goes live. No app file has changed since the staged copy, and the Gate 3 entry goes into the notes when the gate closes.
+- **The recheck passed on the phone** (told by voice): with the two extra copies deleted, two more force-quits each showed one saved game.
+- **Chris chose to fix the button before go-live** (by voice, "Let's fix the button"). It is fixed: a finished game has one saved copy, and the button answers "Already saved as" with its name (`SPEC.md`, rule 1.2.6). Five page tests; the fix was broken six ways and each break was caught.
+- **Next: Chris runs "Part B2" in `GATE3-RUNSHEET.md`** (five steps) on the fixed build, which the 313 Test icon fetches by itself. On "Passed," `main` is pushed without another ask, the live address is compared with the files, and he runs Part C on his real icon. Until then nothing goes live. The Gate 3 entry goes into the notes when the gate closes.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -63,6 +65,10 @@ Point 3 was written before Gate 2. Since decision D3 no box shows until someone 
 7. **"Done" point 3** is proved by steps B3 and B4 of the run sheet.
 8. **The first names in the engine's comments and tests** stay as they are.
 
+Added during the run, after it stopped at B12:
+
+9. **The Save game button is fixed before go-live** (Chris, by voice, December 19, 2026). The staged copy is replaced with the fixed build, and he reruns a short part of the sheet.
+
 ## What was found in the code (December 19, 2026)
 
 This is the version before the offline one, which is still the live one. The new version fixes every fault listed here.
@@ -94,7 +100,7 @@ cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = ru
 ```
 
 - **The page tests:** `node test-app.mjs`. They run the page in a hidden Chrome with its own server and profile. `node test-app.mjs <folder>` runs them on another copy of the app.
-- **The counts:** 58 unit tests (51 shared with the Python suite, 7 for storage in the browser) and 34 page tests.
+- **The counts:** 58 unit tests (51 shared with the Python suite, 7 for storage in the browser) and 39 page tests.
 - **A page test that changes the server's files** does it with `publish()`, which first waits for the last opening to stop fetching. Setting `changed` directly made one test fail now and then.
 - **Are the tests any good?** Break a rule in a scratch copy and run `node test-app.mjs <that folder>`: a test should fail. The cold review did this 34 times.
 - **Trying a change on localhost:** the page now keeps its own copy there as well, so a change shows at the second load.
@@ -103,13 +109,12 @@ cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = ru
 
 ## Backlog (ideas, not approved)
 
-- **The "Save game" button saves one more copy at every tap,** also of a finished game that has already saved itself, and its name is one letter from the heading "Saved games" just below it. It stopped the Gate 3 run at B12. One way: once a game is saved, the button answers "Already saved as" with the game's name.
+- **In the middle of a game, "Save game" still saves one more copy at every tap,** and a game saved in the middle and then finished is in the list twice. One entry for one game would close it. For a finished game this was fixed at Gate 3.
 - **New game in the middle of a game** discards that game without asking, as it always has.
 - **A second tab that is behind** writes its older game over the newer one (`SPEC.md`, failure table). The icon opens once, so it needs a Safari tab opened twice. A check when a tab comes back to the front would close it.
 - **Scores typed but not yet recorded** are lost when the iPhone unloads the app. The half-typed round could be stored too.
 - **Cancel on the empty-box question** leaves no message beside the button.
 - **"Fix a round" before any round is entered** reads "undefined" and "NaN".
-- **After "Save game,"** the list of saved games shows the new one only after the next recorded round. In the Gate 3 run this hid two extra copies until the next opening.
 
 # Shelved: voice score entry (December 18 and 19, 2026)
 

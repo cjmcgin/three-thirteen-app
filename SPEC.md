@@ -22,6 +22,7 @@
 3. On opening, the app goes straight back to it.
 4. New game removes it. A finished game is still saved once, by itself, as now, and is not saved a second time after a restore.
 5. **(D5)** A fix made after the game was saved by itself is written to that saved game as well, under the same name. Today the saved game keeps the old score.
+6. **(Gate 3) A finished game has one saved copy.** Once the game is saved, the **Save game** button makes no other copy and answers "Already saved as" with the game's name. If a finished game has no copy, because the phone was full at the eleventh round or the copy was deleted, the button saves it and ties the game to that copy, so a later fix reaches it. In the middle of a game the button saves a copy as before, and the game goes on apart from it. After the button, the list of saved games shows the copy at once. Before, every tap made one more copy, and the list showed it only later.
 
 ### 1.3 Entering a round
 
@@ -96,7 +97,7 @@ The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no 
 
 - The 51 existing tests, unchanged.
 - New, in `test-three-thirteen.js`: the stored game is written, restored and removed; it never shows among the saved games; a damaged one is reported; a fix after the end reaches the saved game, and a deleted one is not brought back.
-- New, in `test-app.mjs`: 34 tests that drive the page in a hidden Chrome. They cover the file list of Section 3, each rule of 1.3, names with markup characters, the game in progress, a full phone, a phone that refuses storage, a damaged game, 60 random games against a separate tally, no signal, updates, a half-published version, a broken one, a stored copy that can't be read, and the back-out. Run on the version before this one, 27 of the first 29 fail, which shows that they can.
+- New, in `test-app.mjs`: 39 tests that drive the page in a hidden Chrome. They cover the file list of Section 3, each rule of 1.3, names with markup characters, the game in progress, a full phone, a phone that refuses storage, a damaged game, 60 random games against a separate tally, no signal, updates, a half-published version, a broken one, a stored copy that can't be read, and the back-out. Run on the version before this one, 27 of the first 29 fail, which shows that they can. Five of them came from the Gate 3 run, for the Save game button (Section 8).
 - In the iPhone simulator, from the icon, December 19, 2026 (table below).
 - On the iPhone, at Gate 3: the four points of "done" in CLAUDE.md.
 
@@ -139,7 +140,7 @@ By Fable 5.2 at xhigh, in a session that did not build this, from CLAUDE.md, thi
 
 **Corrected in this file:** the row for two tabs, which said that saved games are not affected; the ten-minute window after a publish; what to do if the update code itself breaks; the back-out file must not be published with this version's page.
 
-**Found and left** (in the backlog in CLAUDE.md; none is new in this version): "Fix a round" opened before any round is entered reads "undefined" and "NaN"; Cancel on the empty-box question leaves no message; after "Save game" the list of saved games shows the new one only after the next recorded round.
+**Found and left** (in the backlog in CLAUDE.md; none is new in this version): "Fix a round" opened before any round is entered reads "undefined" and "NaN"; Cancel on the empty-box question leaves no message; after "Save game" the list of saved games shows the new one only after the next recorded round (fixed at Gate 3, Section 8).
 
 **In `three-thirteen.js`** (not changed, since rules change in Python first): nothing wrong was found in how it scores. `setScore` takes any number that is not negative, so 1.5 or a missing number would go in; the page checks for a whole number before it calls.
 
@@ -155,5 +156,9 @@ Chris ran `GATE3-RUNSHEET.md` on his iPhone, on the staged copy, from the icon "
 - **Why it looked like the force-quit:** the list of saved games is not redrawn after the button, so at B11 it still showed one game. The two copies first showed at the next opening.
 - **Why the button was tapped:** it sits under the scoresheet, just above the heading "Saved games", which is what step B11 asked for, and the two names differ by one letter.
 - **Not new in this version.** The live version has the same button, and each tap has always saved one more copy. The page test "a finished game is saved once, and a later fix reaches it, also after a reopening" covers the reopening.
-- **What was done:** step B11 now names the heading and warns about the button, and the sheet has a short run, "B12 again". No app file was changed, so the staged copy is still the reviewed build.
-- **For Chris to decide:** whether the button is changed before go-live or waits in the backlog.
+- **The recheck on the phone passed** (told by voice). With b and c deleted, two more force-quits and openings in airplane mode each showed "all rounds entered" and one saved game. So on the phone, too, reopening makes no saved game.
+- **Chris's decision** (by voice, "Let's fix the button"): the button is fixed before go-live. It is rule 1.2.6.
+- **The fix, with five page tests.** Four failed on the old button. A finished game went from one copy to three at two taps, as on the phone. The list did not show a copy made in the middle of a game. A finished game whose copy was deleted got two copies at two taps. On a full phone at the eleventh round, the button and a later fix left two copies, the first without the fix. The fifth: after the button on such a phone, a force-quit loses no round.
+- **Are those tests any good?** The fix was broken six ways in a scratch copy. The first four tests caught four; two of them were then tightened and the fifth added, and all six were caught.
+- **Left as it is:** in the middle of a game every tap still saves one more copy, now shown at once, and a game saved in the middle and then finished is in the list twice.
+- **Step B11 now names the heading,** and the run sheet has two short runs: "B12 again", which passed, and "Part B2" for the fixed build.

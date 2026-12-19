@@ -299,6 +299,52 @@ try {
       return [k.length, listGameKeys().length, loadGame(k[0]).scores.CC[13], sheet.scores.CC[13]]`), [1, 1, 40, 40]);
     same(await page(`deleteGame(listGameKeys()[0]); ${fix(41)} return [listGameKeys().length, sheet.scores.CC[13]]`), [0, 41]);
   });
+  // THE "SAVE GAME" BUTTON. It once made one more copy at every tap, also of a
+  // game that had saved itself, and the list did not show the copy until later.
+  const ALL = `for (const r of ROUNDS) { pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); }`;
+  const LISTED = `JSON.stringify([...$("gamelist").querySelectorAll("[data-view]")].map(b => b.dataset.view)) === JSON.stringify(listGameKeys())`;
+  const FIX40 = `$("editround").value = "13"; $("editround").onchange(); $("editplayer").value = "CC";
+    $("editscore").value = "40"; tap("applyedit");`;
+  await entryTest("Save game on a finished game makes no second copy and says so, also after a reopening", async () => {
+    await page(`begin(FOUR); ${ALL}`);
+    same(await page(`const k = listGameKeys(); tap("save"); tap("save");
+      return [k.length, listGameKeys().length, text("savemsg") === "Already saved as " + k[0]]`), [1, 1, true]);
+    await reopen();
+    same(await page(`const k = listGameKeys(); tap("save");
+      return [listGameKeys().length, text("savemsg") === "Already saved as " + k[0]]`), [1, true]);
+  });
+  await entryTest("Save game in the middle of a game shows its copy in the list at once, and the game goes on apart from it", async () => {
+    same(await page(`begin(FOUR); pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); tap("save");
+      const k = listGameKeys(); return [k.length, ${LISTED}, text("savemsg") === "Saved as " + k[0]]`), [1, true, true]);
+    same(await page(`pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record");
+      return [sheet.winners[4], loadGame(listGameKeys()[0]).winners[4]]`), ["BB", null]);
+  });
+  await entryTest("a finished game whose saved copy was deleted is saved again by the button, once, and a later fix reaches it", async () => {
+    // A copy made after the first round takes the letter a, so the finished game is saved as b.
+    // With both deleted, the button's copy is a again: another name than the one the game was tied to.
+    same(await page(`begin(FOUR); pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); tap("save");
+      for (const r of ROUNDS.slice(1)) { pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); }
+      const two = listGameKeys().length; for (const k of listGameKeys()) deleteGame(k); tap("save"); tap("save");
+      const k = listGameKeys(); return [two, k.length, ${LISTED}, text("savemsg") === "Already saved as " + k[0]]`), [2, 1, true, true]);
+    await reopen();
+    same(await page(`${FIX40} const k = listGameKeys(); return [k.length, loadGame(k[0]).scores.CC[13]]`), [1, 40]);
+  });
+  await entryTest("a game finished on a full phone is saved by the button, and a later fix makes no second copy", async () => {
+    same(await page(`begin(FOUR); const real = Storage.prototype.setItem; const most = ROUNDS.slice(0, -1);
+      for (const r of most) { pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); }
+      Storage.prototype.setItem = () => { throw new Error("The quota has been exceeded."); };
+      pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); Storage.prototype.setItem = real;
+      const none = listGameKeys().length; tap("save"); ${FIX40}
+      const k = listGameKeys(); return [none, k.length, loadGame(k[0]).scores.CC[13]]`), [0, 1, 40]);
+  });
+  await entryTest("and after the button the whole game is on the phone: a force-quit loses no round", async () => {
+    await page(`begin(FOUR); const real = Storage.prototype.setItem;
+      for (const r of ROUNDS.slice(0, -1)) { pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); }
+      Storage.prototype.setItem = () => { throw new Error("The quota has been exceeded."); };
+      pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); Storage.prototype.setItem = real; tap("save")`);
+    await reopen();
+    same(await page(`return [ROUNDS.filter(r => sheet.winners[r] !== null).length, listGameKeys().length]`), [11, 1]);
+  });
   await entryTest("New game ends it for good, and keeps the saved games", async () => {
     await page(`begin(FOUR); pick("BB"); fill({ CC: 5, DD: 30, AA: 7 }); tap("record"); tap("save"); tap("newgame")`);
     await reopen();
