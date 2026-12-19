@@ -4,9 +4,71 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 
 **This repository is public, and its `main` branch is the live site** (GitHub Pages). Keep family names, notes and anything private out of every file here, this one included.
 
-## Where things stand (December 18, 2026)
+## Where things stand (December 19, 2026)
 
-The effort in progress is **voice score entry**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
+The effort in progress is the **offline version**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
+
+- **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
+- **Next is the trial on Chris's iPhone,** then Gate 2 (Design). The trial is the folder `offline/` of `~/projects/three-thirteen-trial`, served at https://cjmcgin.github.io/three-thirteen-trial/offline/
+- **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
+- **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
+- **Open question to Chris:** he spoke of two glitches and described one, a round that sometimes won't enter.
+
+## The goal and what "done" means
+
+The score recorder runs entirely on the phone, with no connection needed, so that Chris can share it with family and friends, each using it independently. A round that is entered is always recorded.
+
+1. On his iPhone, from the Home Screen icon, in airplane mode, the app opens and a full eleven-round game is recorded and saved.
+2. A force-quit in the middle of a game loses no recorded round.
+3. Scores typed before picking who went out first are kept.
+4. The 51 existing tests pass, with new ones for the stored game.
+
+## Constraints
+
+- Browser only: no server, no fee.
+- Saved games are unchanged, in their keys and in their JSON.
+- No family names in this repository or on the trial page.
+- Nothing on the live site changes before Gate 3. Pushing `main` publishes it.
+- Ask Chris first: rule changes, anything live, anything sent to others, money.
+- Not now: voice entry, syncing or sharing games between phones, an export or backup button, a native app.
+
+## The six decisions (Gate 1)
+
+1. **An offline web app at the same address.** Not a native app: Apple's program is $99 a year, and an app signed with a free account expires after 7 days.
+2. **Voice entry is shelved.** Its notes, findings and branch are kept.
+3. **Updates:** the phone's copy opens at once. With a signal, the app fetches the new version in the background and uses it at the next opening.
+4. **The game in progress** is stored on the phone after every round, under its own key, and restored on opening.
+5. **The round that won't enter:** typed scores survive a change of who went out, a message confirms each recorded round, and the app asks before recording a round whose boxes are all empty.
+6. **The trial** runs on the public trial page, with no names.
+
+## What was found in the code (December 19, 2026)
+
+- **Recording a round never uses the network.** Only opening the page does.
+- **`$("winner").onchange` and `$("round").onchange` rebuild the score boxes,** so scores typed before that are erased, and Record round then saves zeros. Reproduced in a desktop browser; not confirmed on the iPhone.
+- **A second tap on Record round** records the next round as all zeros. Reproduced the same way.
+- **The game in progress is held only in memory,** so it is gone when the iPhone unloads the app.
+- **The live app and the trial page share one web origin,** so in a Safari tab they share `localStorage`. The offline trial therefore stores only when opened from its own icon, and only under the key `trial-offline`, which the app never reads.
+
+## Files and tests
+
+- **The private repository** `~/projects/three-thirteen` holds the Python reference engine and, in `docs/`, a copy of this app that is kept identical. At go-live the same files go to both.
+- **Rules change in Python first,** are proved there, and are then ported here.
+- **The tests:** open `test-three-thirteen.html`, or run this in the folder:
+
+```
+cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = runTests(); console.log(r.passed, "passed", r.failed, "failed")') | node
+```
+
+- **The README says 44 tests.** The suite has 51, in both languages. To be corrected with the offline change.
+- **The notes documents** `3-13 offline version notes.docx` and `3-13 voice score entry notes.docx`, and their `.backups/`, are in this folder and excluded from version control, in `.gitignore` and in `.git/info/exclude`. Append to them only through the append-to-docs skill.
+
+# Shelved: voice score entry (December 18 and 19, 2026)
+
+Shelved at Gate 1 of the offline version. Scores come in one player at a time as each goes out, so saying a whole round at once does not fit the game, and the iOS 27 bug makes the microphone unreliable. What follows is kept for the day it is taken up again. Run 4 was never run.
+
+## Voice: Where things stand (December 18, 2026)
+
+**Voice score entry** was run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 18, 2026, with the button in the session, so the answer has no stamp. The frame is in the notes document, under the prompt stamped 2026-12-18 16:12:52.
 - **The trial page is live** since December 18, 2026: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`).
@@ -17,7 +79,7 @@ The effort in progress is **voice score entry**, run under the Project Kickoff P
 - **Raw results hold family names.** They are in `trial_results/`, excluded from version control. Tests made from them use invented names.
 - **No voice code exists yet.** The work is on the local branch `voice-entry`, not pushed.
 
-## The goal and what "done" means
+## Voice: The goal and what "done" means
 
 On the Record round screen, one tap on a microphone button lets Chris say each player's score. The app fills in the boxes, and he checks them before the round is recorded.
 
@@ -27,7 +89,7 @@ On the Record round screen, one tap on a microphone button lets Chris say each p
 4. A misheard score is shown for correction and never recorded silently.
 5. The 51 existing tests pass, with new ones for the parsing.
 
-## Constraints
+## Voice: Constraints
 
 - Browser only: no server, no paid speech service.
 - Saved games are unchanged, in their keys and in their JSON.
@@ -35,7 +97,7 @@ On the Record round screen, one tap on a microphone button lets Chris say each p
 - Ask Chris first: rule changes, anything live, anything sent to others, money.
 - Not now: always-listening, voice for who went out first, entering scores on a call with Claude.
 
-## The six decisions (Gate 1)
+## Voice: The six decisions (Gate 1)
 
 1. **Two ways in, one parser.** A microphone button that uses Safari's speech recognition, and the iPhone keyboard's own microphone key as the fallback. Both produce a line of text, and the same code turns it into scores.
 2. **The trial page** is its own public repository, `three-thirteen-trial` (local copy `~/projects/three-thirteen-trial`). It holds no names and saves nothing. Its page is turned off after Gate 3.
@@ -46,7 +108,7 @@ On the Record round screen, one tap on a microphone button lets Chris say each p
 
 Assumed, and not objected to: no change to the scoring engine or to the Python, because listening is input and not a rule of the game; who went out first is picked from the list, as now; American English only.
 
-## Facts already checked (December 18, 2026)
+## Voice: Facts already checked (December 18, 2026)
 
 - **Speech recognition from a Home Screen icon** did not work for years (WebKit bug 225298). Developers report it working from iOS 26.6.
 - **iOS 27 has a regression** (WebKit bugs 326069 and 321436, reported on 27.0 through 27.3 Beta 1). The first session works. Later ones fire `start` and `audiostart` and then hear nothing. A reload does not clear it. Quitting the app does, and waiting a minute or so sometimes does. The keyboard's microphone keeps working.
@@ -57,7 +119,7 @@ Assumed, and not objected to: no change to the scoring engine or to the Python, 
 - **Today an empty score box is recorded as 0** (`$("record").onclick` in `index.html`). Decision 4 is about this line.
 - **The live app and the trial page share one web origin,** `cjmcgin.github.io`, so in a Safari tab they share `localStorage`. The trial page must therefore never write to it.
 
-## What the trial showed (December 18, 2026)
+## Voice: What the trial showed (December 18, 2026)
 
 **Speech recognition does run from the Home Screen icon.** The icon is not the problem; the iOS 27 bug is, in a tab and from the icon alike.
 
@@ -84,16 +146,3 @@ Assumed, and not objected to: no change to the scoring engine or to the Python, 
 - **The keyboard** adds commas, also between a name and its score, and once a question mark.
 - **It takes about 5 seconds** from the first word heard to the final text, for three players.
 - **Not shown yet:** a real pause between players, and a locked phone. In Run 3 the log shows no sign that the phone was locked.
-
-## Files and tests
-
-- **The private repository** `~/projects/three-thirteen` holds the Python reference engine and, in `docs/`, a copy of this app that is kept identical. At go-live the same files go to both.
-- **Rules change in Python first,** are proved there, and are then ported here.
-- **The tests:** open `test-three-thirteen.html`, or run this in the folder:
-
-```
-cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = runTests(); console.log(r.passed, "passed", r.failed, "failed")') | node
-```
-
-- **The README says 44 tests.** The suite has 51, in both languages. To be corrected with the voice change.
-- **The notes document** `3-13 voice score entry notes.docx` and its `.backups/` are in this folder and excluded from version control, in `.gitignore` and in `.git/info/exclude`. Append to it only through the append-to-docs skill.
