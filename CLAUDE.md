@@ -14,7 +14,8 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The design is drafted** in `SPEC.md`, not approved. Section 5 waits for the iPhone's results.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
-- **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. Both fit the first finding under "What was found in the code". Asked whether the wrong scores were zeros or other numbers, he does not remember, and it has not happened recently. So a second cause is not ruled out. Two ways to get other numbers, read in the code and not reproduced: the boxes change order with whoever went out first, so typing in a fixed order gives scores to the wrong players; and on a round already entered the boxes hold the old scores, so typed digits can be added to them ("12" then "5" gives "125").
+- **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
+- **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
 
 ## The goal and what "done" means
 
@@ -48,6 +49,11 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 - **Recording a round never uses the network.** Only opening the page does.
 - **`$("winner").onchange` and `$("round").onchange` rebuild the score boxes,** so scores typed before that are erased, and Record round then saves zeros. Reproduced in a desktop browser; not confirmed on the iPhone.
 - **A second tap on Record round** records the next round as all zeros. Reproduced the same way.
+- **Reopening an entered round picks the wrong player as out first.** "Who went out first" shows the first player, not the one on record. Correcting one score there and tapping Record round moves the 0* to the first player, whose own score becomes 0, and gives the real one 0 as well. Reproduced: AA 7, BB 0*, CC 12, DD 30 became AA 0*, BB 0, CC 20, DD 30 when only CC was corrected. The likeliest cause of wrong scores so far.
+- **In a reopened round, typed digits are added to the old score:** 12 and then 5 became 512 in a desktop browser.
+- **After a fix under "Change a score," the player goes back to the first in the list,** so a second fix can land on the wrong player.
+- **The erased scores (above) need an order he does not normally use,** scores first and then the winner.
+- **His normal order is sound.** 300 random games of 2 to 8 players, 3,300 rounds with 1,439 corrections, gave no wrong score, and the boxes always followed the seating order (desktop browser).
 - **The game in progress is held only in memory,** so it is gone when the iPhone unloads the app.
 - **The live app and the trial page share one web origin,** so in a Safari tab they share `localStorage`. The offline trial therefore stores only when opened from its own icon, and only under the key `trial-offline`, which the app never reads.
 - **The app's Browser pane refuses service workers on outside sites.** They work there on localhost. Check a published copy in a real browser.

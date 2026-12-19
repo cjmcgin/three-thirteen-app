@@ -21,12 +21,13 @@
 
 ### 1.3 Entering a round
 
-1. Scores already typed survive a change of who went out first, and changing back brings back every score typed.
-2. They also survive a change to a round not yet entered. Choosing a round already entered shows what is on record.
-3. After Record round, a line beside the button names the round and each player's score as it was stored, and says what is next. A wrong score is then seen at once, whatever caused it. An error shows in the same place.
-4. If every box is empty, the app asks before it records zeros for everyone. A typed 0 is not empty.
-5. One or more empty boxes beside a typed one still count as 0, as now.
-6. **To decide at Gate 2:** after each round the app goes back to the first player as the one who went out first. If nobody changes it, that player gets the 0\*. Proposed: start with nobody picked, and ask for it before recording.
+1. **Who went out first comes first.** A round opens with nobody picked. The score boxes appear once someone is, in seating order from the next player. Today the app silently picks the first player.
+2. **A round already entered opens as it is on record,** with the right player as out first and every score in its box. Typing in a box replaces the old score; it never adds digits to it.
+3. Scores already typed survive a change of who went out first, and changing back brings back every score typed. They also survive a change to a round not yet entered.
+4. After Record round, a line beside the button names the round and each player's score as it was stored, and says what is next. A wrong score is then seen at once, whatever caused it. An error shows in the same place.
+5. If every box is empty, the app asks before it records zeros for everyone. A typed 0 is not empty.
+6. One or more empty boxes beside a typed one still count as 0, as now.
+7. Under "Fix a round," the player picked stays picked after Apply.
 
 ### 1.4 Unchanged
 
