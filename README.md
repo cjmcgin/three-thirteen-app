@@ -40,7 +40,7 @@ independently.
 | `sw-backout.js` | not loaded by the app; the way back to a version without `sw.js` |
 | `test-three-thirteen.js` | the test suite (58 tests) |
 | `test-three-thirteen.html` | test runner — open it to run them |
-| `test-app.mjs` | tests of the page itself, in a hidden Chrome: `node test-app.mjs` (30 tests) |
+| `test-app.mjs` | tests of the page itself, in a hidden Chrome: `node test-app.mjs` (34 tests) |
 
 No build step, no package manager, no dependencies. Open `index.html` and it
 works, including straight from the filesystem (there without the offline copy,

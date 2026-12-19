@@ -24,9 +24,10 @@ const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/M
 
 // ---- A server that can change a file, lose one, or go away -----------------
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".png": "image/png" };
-let changed = {}, down = false, asked = [];
+let changed = {}, down = false, asked = [], lastAsk = 0;
 const fileText = name => readFileSync(join(folder, name), "utf8");
 const server = createServer((req, res) => {
+  lastAsk = Date.now();
   if (down) return req.socket.destroy();
   const name = new URL(req.url, "http://x").pathname.slice(1) || "index.html";
   asked.push(name);
@@ -223,6 +224,32 @@ try {
       fill({ CC: 99 }); box("AA").focus(); box("AA").value = "-3"; tap("record");
       return [row(3), /Ann's score must be a whole number/.test(text("entryerr"))]`), ["AA 7, BB 0*, CC 12, DD 30", true]);
   });
+  // A number box that holds "-" or "1e" reads as empty. A real keyboard can type that.
+  await entryTest("junk in a box is refused: it passes neither for an empty box nor for the old score", async () => {
+    const refused = "Cal's score must be a whole number, 0 or more.", onRecord = "AA 7, BB 0*, CC 12, DD 30";
+    same(await page(`begin(FOUR); pick("BB"); fill({ DD: 30, AA: 7, CC: "-" }); tap("record");
+      const typing = [sheet.winners[3], questions.length, text("entryerr")];
+      box("DD").focus(); tap("record"); const left = [sheet.winners[3], questions.length, text("entryerr")];
+      fill({ CC: 12 }); tap("record"); round(3);
+      fill({ CC: "1e" }); tap("record"); const overOld = [row(3), $("round").value, text("entryerr")];
+      box("DD").focus(); tap("record"); const overOldLeft = [row(3), $("round").value, text("entryerr")];
+      box("CC").focus(); box("DD").focus(); const back = box("CC").value; tap("record");
+      return [typing, left, overOld, overOldLeft, back, row(3), $("round").value]`),
+      [[null, 0, refused], [null, 0, refused], [onRecord, "3", refused], [onRecord, "3", refused], "12", onRecord, "4"]);
+  });
+  // A nickname typed in quotes once cut the player's handle short on the page,
+  // and no round of that game could be entered.
+  await entryTest("a name with a quote mark, an angle bracket or an ampersand plays like any other", async () => {
+    same(await page(`begin(['Ann "Annie"', "<b>Bob Baker", "Cal &Cole"]); const ps = state.players.map(p => p.pnx);
+      pick(ps[1]); const boxOrder = order(); fill({ [ps[2]]: 12, [ps[0]]: 7 }); tap("save"); tap("record");
+      $("editplayer").value = ps[0]; $("editscore").value = "8"; tap("applyedit");
+      return [ps, boxOrder, row(3), text("fixmsg"), [...$("winner").options].map(o => o.textContent),
+        [...$("grid").querySelectorAll("tbody td:first-child")].map(td => td.textContent), $("grid").querySelector("tbody td").title,
+        text("standings"), /A", <B, C&$/.test(text("gamelist").trim())]`),
+      [['A"', "<B", "C&"], 'C& A"', 'A" 8, <B 0*, C& 12', "Fixed. 3 cards: Ann 8, <b>Bob 0*, Cal 12.",
+        ["Pick a player", 'Ann (A")', "<b>Bob (<B)", "Cal (C&)"], ['A"', "<B", "C&"], 'Ann "Annie"',
+        "<b>Bob — 0Ann — 8Cal — 12", true]);
+  });
 
   // ---- Fix a round -----------------------------------------------------------
   await entryTest("under Change a score the player stays picked, and the line says what is stored", async () => {
@@ -290,6 +317,12 @@ try {
       return [row(3), $("round").value, /could not store the game/.test(text("entryerr"))]`),
       ["AA 7, BB 0*, CC 5, DD 30", "4", true]);
   });
+  await entryTest("New game still works on a phone that refuses storage, and says so", async () => {
+    same(await page(`begin(FOUR); const real = Storage.prototype.removeItem;
+      Storage.prototype.removeItem = () => { throw new Error("The operation is insecure."); };
+      tap("newgame"); Storage.prototype.removeItem = real;
+      return [seen("setup"), seen("entry"), /could not remove the stored game/.test(text("error"))]`), [true, false, true]);
+  });
 
   // ---- Many games against a second set of books --------------------------------
   await entryTest("60 random games of 2 to 8 players: the app and a separate tally never differ", async () => {
@@ -329,6 +362,15 @@ try {
   });
 
   // ---- No signal, updates, and the way back ------------------------------------
+  // Put other files on the server, as a publish does. An opening goes on
+  // fetching for a moment after it has loaded, so this waits for the server to
+  // fall quiet first. Without the wait, the last opening's refresh could store
+  // part of the new version, and "a version with one more file" then failed
+  // now and then.
+  const publish = async files => {
+    while (Date.now() - lastAsk < 250) await new Promise(r => setTimeout(r, 25));
+    changed = files;
+  };
   const ready = () => until('"ready offline"', () => page(`return /ready offline/.test(document.body.textContent)`));
   const stored = name => page(`return (await (await (await caches.open("three-thirteen-app")).match("${name}")).text())`);
   const title = () => page(`return document.title`);
@@ -344,39 +386,56 @@ try {
     down = false;
   });
   await test("a new version is fetched at one opening and used at the next", async () => {
-    changed = { "index.html": version(2) };
+    await publish({ "index.html": version(2) });
     await reopen(); same(await title(), "Three Thirteen"); await arrives(2);
     await reopen(); same(await title(), "Version 2");
   });
   await test("a half-published version is refused, whole", async () => {
-    changed = { "index.html": version(3), "saved-games.js": null }; asked = [];
+    await publish({ "index.html": version(3), "saved-games.js": null }); asked = [];
     await reopen();
     await until("the refused file to be asked for", async () => asked.includes("saved-games.js"));
     await reopen(); await ready();
     same([await title(), (await stored("index.html")).includes("Version 2<")], ["Version 2", true]);
   });
   await test("a broken app file can't keep a phone from getting the repair", async () => {
-    changed = { "index.html": version(4), "three-thirteen.js": "this is not a program" };
+    await publish({ "index.html": version(4), "three-thirteen.js": "this is not a program" });
     await reopen(); await arrives(4);
     await reopen(); same(await page(`return typeof ScoreSheet`).catch(() => "broken"), "undefined");
-    changed = { "index.html": version(5) };
+    await publish({ "index.html": version(5) });
     await reopen(); await arrives(5);
     await reopen(); same(await page(`return [document.title, typeof ScoreSheet]`), ["Version 5", "function"]);
   });
   await test("a version with one more file arrives whole, and works with no signal", async () => {
-    changed = {
+    await publish({
       "index.html": version(6).replace('<script src="saved-games.js', '<script src="extra.js"></script>\n<script src="saved-games.js'),
       "extra.js": "const EXTRA = 6;",
       "sw.js": fileText("sw.js").replace('"saved-games.js"', '"saved-games.js", "extra.js"'),
-    };
+    });
     await reopen(); await arrives(6);
     await closeApp(); down = true; await openApp();
     same(await page(`return [document.title, EXTRA]`), ["Version 6", 6]);
     down = false;
   });
+  const settled = () => page(`const r = await navigator.serviceWorker.getRegistration(); return !r.installing && !r.waiting`);
+  await test("a stored copy that can't be read does not keep the app from opening, with a signal", async () => {
+    // sw.js as it is, except that reading the stored copy now fails.
+    await publish({ "index.html": version(7),
+      "sw.js": 'Cache.prototype.match = () => Promise.reject(new Error("storage broken"));\n' + fileText("sw.js") });
+    try {
+      await reopen(); await arrives(7); await until("that sw.js to take over", settled);
+      await reopen();
+      same(await page(`return [document.title, typeof ScoreSheet]`), ["Version 7", "function"]);
+    } finally {
+      // Back to sw.js as it is, for the tests that follow.
+      await publish({});
+      await reopen().catch(() => {});
+      await until("sw.js as it is to take over", async () =>
+        (await stored("index.html")).includes("<title>Three Thirteen<") && await settled());
+    }
+  });
   await test("the way back out: the stored copy goes, the older page comes back, the games stay", async () => {
     const games = await page(`return JSON.stringify(localStorage)`);
-    changed = { "sw.js": fileText("sw-backout.js"), "index.html": "<!doctype html><title>The older page</title>" };
+    await publish({ "sw.js": fileText("sw-backout.js"), "index.html": "<!doctype html><title>The older page</title>" });
     await reopen();
     await until("the stored copy to go", () => page(`return !(await caches.keys()).length && !(await navigator.serviceWorker.getRegistrations()).length`));
     await reopen();

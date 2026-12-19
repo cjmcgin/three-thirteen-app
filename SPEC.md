@@ -1,6 +1,6 @@
 # Three Thirteen, offline version: functional spec
 
-**Approved at Gate 2 on December 19, 2026, with every default.** Built the same day. A rule marked with a decision number (D2 to D5) is one that Chris settled there. "Today" in the text means the version before this one.
+**Approved at Gate 2 on December 19, 2026, with every default.** Built the same day, and reviewed cold the same day (Section 7). A rule marked with a decision number (D2 to D5) is one that Chris settled there. "Today" in the text means the version before this one.
 
 ## 1. Rules
 
@@ -32,7 +32,7 @@
 5. **(D2)** If any box is empty, the app names those players and asks before it records 0 for them. A typed 0 is not empty.
 6. Under "Fix a round," the player picked stays picked after Apply, and a line says what was stored.
 7. A second quick tap on a button does not zoom the page. Today it does, and the score boxes end up off the right edge.
-8. A score is a whole number, 0 or more. Anything else is refused with a message, and nothing of that round is stored.
+8. A score is a whole number, 0 or more. Anything else is refused with a message, and nothing of that round is stored. That holds for a box with something in it that is no number at all ("-", "1e"), which a number box reports as empty.
 9. Once all eleven rounds are in, the last one stays open for a fix.
 
 For rule 2: a comment in the code says iPhone Safari ignores `select()` on number boxes, so selecting the old score will not do. The box empties when it is tapped, and gets the old score back if nothing is typed.
@@ -46,14 +46,15 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 | What fails | What happens |
 |---|---|
 | No signal, or a weak one | The app opens from the stored copy. Nothing waits for the network |
+| The stored copy can't be read | With a signal, the app opens from the network, as it does with no stored copy |
 | The signal drops during an update | The old copy stays whole. The next opening tries again |
 | A publish is incomplete | The update is refused and the old copy stays |
 | The very first opening has no signal | The app can't open. Each person opens it once from the icon with a signal |
 | The iPhone unloads the app, or it is force-quit | The game comes back with every recorded round. Scores typed but not yet recorded are lost |
-| The phone's storage is full | The app says so. The game goes on in memory |
+| The phone's storage is full, or the phone refuses storage | The app says so. The game goes on in memory, and New game still works |
 | The stored game is damaged | The app says so and shows the New game screen. Saved games are not touched |
 | The saved game was deleted, and then the finished game is fixed | The fix stays on the screen. The deleted game is not brought back |
-| The app is open in two tabs of one browser | The last change wins for the game in progress. Saved games are not affected |
+| The app is open in two tabs of one browser | The last change wins, and it carries that tab's whole game: a tab that is behind writes its older game over the newer one, so rounds recorded in the other tab are lost. A saved game is touched only when the same finished game is fixed in both tabs. The icon opens once, so it can't happen there |
 | The iPhone clears the app's data | The games on that phone are gone. Nothing in this version prevents it |
 
 ## 3. Operations
@@ -62,8 +63,9 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 - **Start games from the icon.** Take the icon and a Safari tab as keeping separate games.
 - **Android:** the same files should work in Chrome. Not tried.
 - **Phones that have the icon now:** nothing to do. The next opening with a signal stores the copy. Saved games stay.
-- **Publish:** push `main`. A phone has the new version at the second opening after that. GitHub can hand out the old files for up to ten minutes.
-- **Back out:** publish `sw-backout.js` under the name `sw.js`, with the old page. It deletes the stored copy and removes itself. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal.
+- **Publish:** push `main`. A phone has the new version at the second opening after that. GitHub can hand out the old files for up to ten minutes. A phone that opens in that time can store a new page with an old script. In the worst case one opening then says the game could not be read back, and the next opening is right; the stored game is not touched (tried in a desktop browser). So after a publish, check that the address serves the new files before anyone opens the app.
+- **If the update code on the page is itself what broke,** the page no longer asks for its files. Publish the repair with any change to `sw.js`: the browser checks that file by itself, and a changed one fetches everything.
+- **Back out:** publish `sw-backout.js` under the name `sw.js`, with the old page. It deletes the stored copy and removes itself. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal. Publish the two together, never the back-out file with this version's page: this page registers `sw.js` again at every opening, and its footer can then say "ready offline" with no stored copy (seen in a desktop browser at the cold review).
 - **A new file** must be added to the list in `sw.js`. A test compares that list with what the page loads, and fails if one is missing.
 - **Health:** the footer's build stamp and "ready offline".
 - **At go-live** the same files go to the `docs/` folder of the private repository, as now.
@@ -94,7 +96,7 @@ The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no 
 
 - The 51 existing tests, unchanged.
 - New, in `test-three-thirteen.js`: the stored game is written, restored and removed; it never shows among the saved games; a damaged one is reported; a fix after the end reaches the saved game, and a deleted one is not brought back.
-- New, in `test-app.mjs`: 30 tests that drive the page in a hidden Chrome. They cover the file list of Section 3, each rule of 1.3, the game in progress, a full phone, a damaged game, 60 random games against a separate tally, no signal, updates, a half-published version, a broken one, and the back-out. Run on the version before this one, 27 of the first 29 fail, which shows that they can.
+- New, in `test-app.mjs`: 34 tests that drive the page in a hidden Chrome. They cover the file list of Section 3, each rule of 1.3, names with markup characters, the game in progress, a full phone, a phone that refuses storage, a damaged game, 60 random games against a separate tally, no signal, updates, a half-published version, a broken one, a stored copy that can't be read, and the back-out. Run on the version before this one, 27 of the first 29 fail, which shows that they can.
 - In the iPhone simulator, from the icon, December 19, 2026 (table below).
 - On the iPhone, at Gate 3: the four points of "done" in CLAUDE.md.
 
@@ -117,4 +119,28 @@ The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no 
 
 **Only in the tests, not in the simulator:** typed scores kept through a change of round, a score that is not a whole number, a change of who went out first under "Fix a round," a full phone, a damaged game, a fix after the saved game was deleted, and a half-published or broken version.
 
-**Not tried anywhere:** the very first opening with no signal, and two tabs at once.
+**Not tried anywhere:** the very first opening with no signal. Two tabs at once were tried in a desktop browser at the cold review; the failure table says what happens.
+
+## 7. The cold review (December 19, 2026)
+
+By Fable 5.2 at xhigh, in a session that did not build this, from CLAUDE.md, this file and the code.
+
+**How the tests were judged:** each rule of 1.1 to 1.3, the full phone and the back-out were broken on purpose, one at a time, in a scratch copy: 25 breaks. The page tests caught all 25. The same was done for the fixes below: 9 breaks, all caught.
+
+**Fixed, each with a test that failed first:**
+
+| What was wrong | Now |
+|---|---|
+| Junk in a score box ("-", "1e") read as an empty box. In a new round the app asked to record 0. In a reopened round it stored the old score again and said "Recorded". Only a real keyboard can type it, not the iPhone's number pad | Refused with a message, and nothing is stored (rule 1.3.8). The junk stays in its box until it is corrected |
+| A name whose first or last word began with a straight quote mark, such as a nickname in quotes, cut that player's handle short on the page. No round of that game could be entered: "Missing scores for non-winners". The version before this one has the same fault. An iPhone types curly quotes by default, which do no harm | Names and handles go into the page as text. Quote marks, angle brackets and ampersands play like any other character |
+| On a phone that refuses storage, New game did nothing | New game works, and says that the stored game could not be removed |
+| If the stored copy could not be read, the app could not open, even with a signal | It opens from the network (failure table) |
+| One update test ("a version with one more file") failed once in seven runs at the review. It changed the server's files while the opening before was still fetching | The update tests wait for the server to fall quiet before they publish. Shown with a slowed server: without the wait they fail, with it they pass |
+
+**Corrected in this file:** the row for two tabs, which said that saved games are not affected; the ten-minute window after a publish; what to do if the update code itself breaks; the back-out file must not be published with this version's page.
+
+**Found and left** (in the backlog in CLAUDE.md; none is new in this version): "Fix a round" opened before any round is entered reads "undefined" and "NaN"; Cancel on the empty-box question leaves no message; after "Save game" the list of saved games shows the new one only after the next recorded round.
+
+**In `three-thirteen.js`** (not changed, since rules change in Python first): nothing wrong was found in how it scores. `setScore` takes any number that is not negative, so 1.5 or a missing number would go in; the page checks for a whole number before it calls.
+
+**Not checked:** anything on a real iPhone, which is Gate 3's run sheet; the review's fixes in iPhone Safari or the simulator (the tests run in Chrome); whether Safari, like Chrome, checks `sw.js` by itself when the stored page does not ask; how long an iPhone keeps the stored data (Section 5, risk 4).

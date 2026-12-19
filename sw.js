@@ -34,9 +34,12 @@ self.addEventListener("message", ev => {
   if (ev.data === "refresh") ev.waitUntil(fetchAll().catch(() => {}));
 });
 
+// From the stored copy. With none, or with one that can't be read, from the
+// network: a fault in the phone's storage must not keep the app from opening.
 self.addEventListener("fetch", ev => {
   if (ev.request.method !== "GET") return;
   ev.respondWith(caches.open(CACHE)
     .then(cache => cache.match(ev.request, { ignoreSearch: true }))
+    .catch(() => undefined)
     .then(stored => stored || fetch(ev.request)));
 });

@@ -250,6 +250,10 @@ let prevActive = null;   // last active/inactive state, so show() can spot chang
 const $ = id => document.getElementById(id);
 const err = msg => { $("error").textContent = msg || ""; };
 const say = (id, msg) => { $(id).textContent = msg || ""; };
+// Names and handles go into the page as text, never as markup. A nickname
+// typed in quotes once cut a player's handle short, and no round of that game
+// could be entered.
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // Flatten a ScoreSheet into the shape the rendering code below expects. This
 // is the local stand-in for the server's sheet_dict(): same keys, same values,
@@ -283,7 +287,7 @@ function gridHTML(st) {
   html += "<th>Total</th></tr></thead><tbody>";
   for (const p of st.players) {
     const leader = p.pnx === st.leader ? ' class="leader"' : "";
-    html += `<tr${leader}><td title="${p.name}">${p.pnx}</td>`;
+    html += `<tr${leader}><td title="${esc(p.name)}">${esc(p.pnx)}</td>`;
     for (const r of st.rounds) {
       const star = st.winners[r] === p.pnx;
       html += `<td${star ? ' class="star"' : ""}>${st.scores[p.pnx][r]}${star ? "*" : ""}</td>`;
@@ -301,7 +305,7 @@ function renderGrid() {
   // only fills the list.
   const disp = Object.fromEntries(state.players.map(p => [p.pnx, p.display]));
   $("standings").innerHTML = "<ol>" +
-    state.standings.map(s => `<li>${disp[s.pnx]} &mdash; ${s.total}</li>`).join("") + "</ol>";
+    state.standings.map(s => `<li>${esc(disp[s.pnx])} &mdash; ${s.total}</li>`).join("") + "</ol>";
   renderEditControls();
 }
 
@@ -327,7 +331,7 @@ function refreshEditPlayers() {
   const r = $("editround").value, keep = $("editplayer").value;
   const listed = state.players.filter(p => p.pnx !== state.winners[r]);
   $("editplayer").innerHTML =
-    listed.map(p => `<option value="${p.pnx}">${p.display} (${p.pnx})</option>`).join("");
+    listed.map(p => `<option value="${esc(p.pnx)}">${esc(p.display)} (${esc(p.pnx)})</option>`).join("");
   // The player picked stays picked. Going back to the first one after every
   // Apply put a second fix on the wrong player.
   if (listed.some(p => p.pnx === keep)) $("editplayer").value = keep;
@@ -344,7 +348,7 @@ function refreshWinnerControls() {
   const r = parseInt($("winround").value);
   const current = state.winners[r];
   $("winplayer").innerHTML = state.players.map(p =>
-    `<option value="${p.pnx}"${p.pnx === current ? " selected" : ""}>${p.display} (${p.pnx})</option>`
+    `<option value="${esc(p.pnx)}"${p.pnx === current ? " selected" : ""}>${esc(p.display)} (${esc(p.pnx)})</option>`
   ).join("");
   $("winoldscore").placeholder = `${displayOf(current)}'s score`;
   $("winnote").textContent =
@@ -395,7 +399,7 @@ function openRound(r) {
   reopened = { scores: {}, winner: isEntered(r) ? state.winners[r] : "" };
   form = isEntered(r) ? reopened : fresh;
   $("winner").innerHTML = `<option value="">Pick a player</option>` + state.players.map(p =>
-    `<option value="${p.pnx}">${p.display} (${p.pnx})</option>`).join("");
+    `<option value="${esc(p.pnx)}">${esc(p.display)} (${esc(p.pnx)})</option>`).join("");
   $("winner").value = form.winner;
   renderDealer();
   renderScoreInputs();
@@ -453,9 +457,9 @@ function renderScoreInputs(focusFirst) {
     const value = p.pnx in form.scores ? form.scores[p.pnx] : recorded;
     const note = mustSupply
       ? ` <span class="muted">&mdash; was marked out; enter their score</span>` : "";
-    return `<div class="scorerow"><span>${p.display} (${p.pnx})${note}</span>
+    return `<div class="scorerow"><span>${esc(p.display)} (${esc(p.pnx)})${note}</span>
      <input type="number" min="0" placeholder="0" inputmode="numeric"
-            data-pnx="${p.pnx}" value="${value}"></div>`;
+            data-pnx="${esc(p.pnx)}" value="${value}"></div>`;
   }).join("");
 
   const inputs = scoreBoxes();
@@ -463,13 +467,16 @@ function renderScoreInputs(focusFirst) {
     // TYPING REPLACES, IT NEVER APPENDS. iOS Safari ignores select() on number
     // inputs, so a box empties when it is tapped, shows its old score in gray,
     // and gets it back if nothing is typed. 7 and then 5 once became 75.
+    // Junk in a box ("-", "1e": a real keyboard can type it) reads as empty.
+    // It is no score to go back to, and it stays in the box when the box is
+    // left, for Record round to refuse.
     inp.addEventListener("focus", () => {
-      inp.dataset.old = inp.value;
-      inp.placeholder = inp.value || "0";
+      if (!inp.validity.badInput) inp.dataset.old = inp.value;
+      inp.placeholder = inp.dataset.old || "0";
       inp.value = "";
     });
     inp.addEventListener("blur", () => {
-      inp.value = scoreIn(inp);
+      if (!inp.validity.badInput) inp.value = scoreIn(inp);
       inp.placeholder = "0";
     });
     // Enter hops to the next box; on the last box, Enter records the round.
@@ -553,11 +560,11 @@ function renderGameList(games) {
     return;
   }
   $("gamelist").innerHTML = games.map(g => g.error
-    ? `<div class="row" style="margin:.25rem 0">${g.file} &mdash; unreadable (${g.error})</div>`
+    ? `<div class="row" style="margin:.25rem 0">${g.file} &mdash; unreadable (${esc(g.error)})</div>`
     : `<div class="row" style="margin:.25rem 0">
          <button class="quiet" data-view="${g.file}">View</button>
          <button class="quiet" data-del="${g.file}">Delete</button>
-         <span>${g.file} &nbsp;|&nbsp; ${g.created} &nbsp;|&nbsp; ${g.label || "(no label)"} &nbsp;|&nbsp; ${g.players.join(", ")}</span>
+         <span>${g.file} &nbsp;|&nbsp; ${esc(g.created)} &nbsp;|&nbsp; ${esc(g.label || "(no label)")} &nbsp;|&nbsp; ${esc(g.players.join(", "))}</span>
        </div>`).join("");
 }
 
@@ -700,6 +707,11 @@ $("record").onclick = () => {
   if (!winner) { say("entryerr", `Pick who went out first, for ${r} cards.`); return; }
 
   const boxes = scoreBoxes();
+  const notWhole = inp => `${displayOf(inp.dataset.pnx)}'s score must be a whole number, 0 or more.`;
+  // Junk reads as empty. Refused here, or it would pass for an empty box, or
+  // for the old score.
+  const junk = boxes.find(inp => inp.validity.badInput);
+  if (junk) { say("entryerr", notWhole(junk)); return; }
   const empty = boxes.filter(inp => scoreIn(inp) === "");
   if (empty.length) {
     const who = empty.map(inp => displayOf(inp.dataset.pnx)).join(", ");
@@ -708,10 +720,7 @@ $("record").onclick = () => {
   const scores = {};
   for (const inp of boxes) {
     const text = scoreIn(inp) || "0";
-    if (!isScore(text)) {
-      say("entryerr", `${displayOf(inp.dataset.pnx)}'s score must be a whole number, 0 or more.`);
-      return;
-    }
+    if (!isScore(text)) { say("entryerr", notWhole(inp)); return; }
     scores[inp.dataset.pnx] = parseInt(text);
   }
   try {
@@ -734,7 +743,10 @@ $("save").onclick = () => {
 };
 
 $("newgame").onclick = () => {
-  clearCurrent();
+  // A phone that refuses storage must not hold the table in the old game.
+  let trouble = "";
+  try { clearCurrent(); }
+  catch (e) { trouble = `This phone could not remove the stored game (${e.message}). It may come back at the next opening.`; }
   sheet = null;
   state = { active: false, rounds: ROUNDS };
   // Keep the roster: the same crowd usually plays again. The box is fully
@@ -744,6 +756,7 @@ $("newgame").onclick = () => {
     ? "Pre-filled with the last game's players — edit freely." : "";
   $("savemsg").textContent = "";
   show();
+  if (trouble) err(trouble);
 };
 
 // Build stamp. document.lastModified is a LOCAL-time string, so no timezone

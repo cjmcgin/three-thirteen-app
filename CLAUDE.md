@@ -12,8 +12,9 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The trial is live** since December 19, 2026, version 2 since 5:47 AM that day: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
 - **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost. Version 2 arrived at the second opening (told by voice).
 - **Gate 2 (Design) is passed.** Chris said "Go, all defaults" on December 19, 2026, in the session. The design is `SPEC.md`. The entry is in the same notes document, as follow-up 1 to the prompt above.
-- **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 30 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6.
-- **Next is the cold review** by Fable 5.2 at xhigh, in a session that did not build this. It starts from this file, `SPEC.md` and the code, fixes plain bugs each with a test, publishes nothing, and then brings Gate 3 itself: one short run sheet for Chris's iPhone, and the go or no-go.
+- **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 34 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6; that was before the review's fixes.
+- **The cold review is done** (Fable 5.2 at xhigh, December 19, 2026, in a session that did not build this). It broke each rule on purpose, 25 breaks, and the tests caught every one. It fixed four faults and one unsteady test, each with a test that failed first. `SPEC.md`, Section 7, lists them, with what was left and what was not checked. Nothing was published.
+- **Next is Gate 3 (Go-live), which is in front of Chris.** The decisions are in the review session's Gate 3 message, and the run sheet is `GATE3-RUNSHEET.md`. The plan put to him: the reviewed files go first to the public trial page as a staged copy, he runs the sheet on it from its own Home Screen icon, and `main` is pushed only after he says "Passed". Until he answers, nothing is published, and the Gate 3 entry is not yet in the notes.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -26,6 +27,8 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 2. A force-quit in the middle of a game loses no recorded round.
 3. Scores typed before picking who went out first are kept.
 4. The 51 existing tests pass, with new ones for the stored game.
+
+Point 3 was written before Gate 2. Since decision D3 no box shows until someone is picked, so its check is now that typed scores survive a change of who went out first (`SPEC.md`, 1.3, rule 3).
 
 ## Constraints
 
@@ -60,6 +63,7 @@ This is the version before the offline one, which is still the live one. The new
 - **The erased scores (above) need an order he does not normally use,** scores first and then the winner.
 - **His normal order is sound.** 300 random games of 2 to 8 players, 3,300 rounds with 1,439 corrections, gave no wrong score, and the boxes always followed the seating order (desktop browser).
 - **The game in progress is held only in memory,** so it is gone when the iPhone unloads the app.
+- **A nickname in straight quotes stops a whole game.** A name whose first or last word begins with a straight quote mark cuts that player's handle short on the page, and no round of that game can be entered ("Missing scores for non-winners", at the top of the page). Found at the cold review, in a desktop browser. An iPhone types curly quotes by default, and those do no harm, so this is an unlikely cause of the round that won't enter.
 - **The live app and the trial page share one web origin,** so in a Safari tab they share `localStorage`. The offline trial therefore stores only when opened from its own icon, and only under the key `trial-offline`, which the app never reads.
 - **The app's Browser pane refuses service workers on outside sites.** They work there on localhost. Check a published copy in a real browser.
 - **A refresh must use `cache: "reload"`.** With `"no-cache"`, two versions with the same timestamp brought back a page that had been refused.
@@ -75,7 +79,9 @@ cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = ru
 ```
 
 - **The page tests:** `node test-app.mjs`. They run the page in a hidden Chrome with its own server and profile. `node test-app.mjs <folder>` runs them on another copy of the app.
-- **The counts:** 58 unit tests (51 shared with the Python suite, 7 for storage in the browser) and 30 page tests.
+- **The counts:** 58 unit tests (51 shared with the Python suite, 7 for storage in the browser) and 34 page tests.
+- **A page test that changes the server's files** does it with `publish()`, which first waits for the last opening to stop fetching. Setting `changed` directly made one test fail now and then.
+- **Are the tests any good?** Break a rule in a scratch copy and run `node test-app.mjs <that folder>`: a test should fail. The cold review did this 34 times.
 - **Trying a change on localhost:** the page now keeps its own copy there as well, so a change shows at the second load.
 - **Simple test servers mislead about updates.** Python's `http.server` goes by the file's time alone, and answers "not changed" when the new file is older than the copy the phone holds. Touch the files first. GitHub Pages also sends an ETag.
 - **The notes documents** `3-13 offline version notes.docx` and `3-13 voice score entry notes.docx`, and their `.backups/`, are in this folder and excluded from version control, in `.gitignore` and in `.git/info/exclude`. Append to them only through the append-to-docs skill.
@@ -83,6 +89,11 @@ cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = ru
 ## Backlog (ideas, not approved)
 
 - **New game in the middle of a game** discards that game without asking, as it always has.
+- **A second tab that is behind** writes its older game over the newer one (`SPEC.md`, failure table). The icon opens once, so it needs a Safari tab opened twice. A check when a tab comes back to the front would close it.
+- **Scores typed but not yet recorded** are lost when the iPhone unloads the app. The half-typed round could be stored too.
+- **Cancel on the empty-box question** leaves no message beside the button.
+- **"Fix a round" before any round is entered** reads "undefined" and "NaN".
+- **After "Save game,"** the list of saved games shows the new one only after the next recorded round.
 
 # Shelved: voice score entry (December 18 and 19, 2026)
 
