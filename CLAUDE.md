@@ -14,7 +14,7 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The design is drafted** in `SPEC.md`, not approved. Section 5 waits for the iPhone's results.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
-- **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. Both fit the first finding under "What was found in the code". Open question: when the scores are wrong, are they zeros or other numbers? Zeros fit; other numbers would be a fault not yet found.
+- **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. Both fit the first finding under "What was found in the code". Asked whether the wrong scores were zeros or other numbers, he does not remember, and it has not happened recently. So a second cause is not ruled out. Two ways to get other numbers, read in the code and not reproduced: the boxes change order with whoever went out first, so typing in a fixed order gives scores to the wrong players; and on a round already entered the boxes hold the old scores, so typed digits can be added to them ("12" then "5" gives "125").
 
 ## The goal and what "done" means
 
