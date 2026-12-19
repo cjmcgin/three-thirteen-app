@@ -9,22 +9,17 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 The effort in progress is the **offline version**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
-- **The trial is live** since December 19, 2026, version 2 since 5:47 AM that day: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
+- **The trial ran** on December 19, 2026, version 2 from 5:47 AM, at https://cjmcgin.github.io/three-thirteen-trial/offline/ (turned off after Gate 3; source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
 - **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost. Version 2 arrived at the second opening (told by voice).
 - **Gate 2 (Design) is passed.** Chris said "Go, all defaults" on December 19, 2026, in the session. The design is `SPEC.md`. The entry is in the same notes document, as follow-up 1 to the prompt above.
 - **The app is built** on the local branch `offline-version`, which go-live pushes as `main`. 58 unit tests and 39 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6; that was before the review's fixes.
 - **The cold review is done** (Fable 5.2 at xhigh, December 19, 2026, in a session that did not build this). It broke each rule on purpose, 25 breaks, and the tests caught every one. It fixed four faults and one unsteady test, each with a test that failed first. `SPEC.md`, Section 7, lists them, with what was left and what was not checked. Nothing was published.
-- **Gate 3 (Go-live) is under way.** Chris typed "Go, all defaults" on December 19, 2026, in the review session, so the answer has no stamp. The eight decisions are listed below, under "The eight decisions (Gate 3)".
-- **The staged copy is live** at https://cjmcgin.github.io/three-thirteen-trial/gate3/, first on December 19, 2026, 7:08 AM with the reviewed build (commit `78a0fa9`). Since 7:49 AM it holds the build with the fixed button: the five app files of commit `c6e5dcc`, unchanged (commit `84934f7` of `~/projects/three-thirteen-trial`). All were compared with what the address serves. Only `index.html` differs between the two builds.
-- **The run on his iPhone stopped at B12** (December 19, 2026, told by voice). Part A and steps B1 to B11 showed what the sheet says, in airplane mode. After the last force-quit, "Saved games" listed three copies of the game, a, b and c, where the sheet says one.
-- **The cause, replayed on the Mac and not yet confirmed on the phone:** two taps on the **Save game** button, which sits just above the heading "Saved games". Reopening the app makes no saved game. The button is not new; the live version has it. `SPEC.md`, Section 8.
-- **The recheck passed on the phone** (told by voice): with the two extra copies deleted, two more force-quits each showed one saved game.
-- **Chris chose to fix the button before go-live** (by voice, "Let's fix the button"). It is fixed: a finished game has one saved copy, and the button answers "Already saved as" with its name (`SPEC.md`, rule 1.2.6). Five page tests; the fix was broken six ways and each break was caught.
-- **Part B2 passed on the phone** (told by voice, December 19, 2026). The fixed build arrived by itself over the finished game, the button answered "Already saved as" at both taps, the list showed one game, and the app opened in airplane mode.
-- **The offline version is live** since December 19, 2026, 7:57 AM, on Chris's word "Passed" (decision 2): `main` is commit `ee32ff7`, and the footer reads "build Dec 19, 2026, 07:57 AM". The live address was compared with the commit, file by file, and opened in a desktop Chrome with an empty profile: it stored its copy, and with the network cut it reloaded and recorded a round.
-- **Next: Chris runs Part C of `GATE3-RUNSHEET.md`** on his real icon. If it fails, the live site is backed out at once (decision 3): the version before is commit `7bc747a`, and the way is in `SPEC.md`, Section 3.
-- **Commits after `ee32ff7` are local.** Pushing `main` again publishes again and changes the build time on every phone, so it waits for Chris's yes at the close of the gate.
-- **Still to do after "Live passed":** take the staged copy down, copy the files to `docs/` in the private repository (decision 4), and write the Gate 3 entry in the notes (decision 5).
+- **Gate 3 (Go-live) is passed.** The offline version is live since December 19, 2026, 7:57 AM: `main` on GitHub is commit `ee32ff7`. Chris typed "Go, all defaults" in the review session and gave the later answers by voice ("Let's fix the button", "Passed", "live passed"), so none has a stamp. The decisions are listed below, under "The eight decisions (Gate 3)", with two added during the run.
+- **How the gate ran.** A staged copy on the trial page, from a second icon. Parts A and B of `GATE3-RUNSHEET.md` in airplane mode, where the run stopped at B12 with three copies of one game: two taps on the **Save game** button, which sat just above the heading "Saved games". The recheck passed, Chris chose to fix the button first (`SPEC.md`, rule 1.2.6), the fixed build passed Part B2, and Part C passed on his real icon, also in airplane mode. `SPEC.md`, Section 8, has the record.
+- **"Done" is met on his iPhone.** Points 1 to 3 by Part B on the staged copy, with the real icon opened in airplane mode in Part C. Point 4 by the tests.
+- **After the gate:** the staged copy is removed, and the trial repository's pages are turned off at Chris's word, so all its addresses answer 404. The source of the two trials is kept in `~/projects/three-thirteen-trial`. The private repository's `docs/` holds the live files (its commit `2ca2de2`, pushed), and both test sets pass there. The Gate 3 entry is in the notes, as follow-up 2 to the prompt above.
+- **Commits after `ee32ff7` are local,** documents only. Pushing `main` again publishes again and changes the build time on every phone, so it waits for Chris's yes.
+- **Next is Gate 4 (Acceptance):** the first live runs are checked, and Chris accepts and picks from the backlog after a week's soak, to about December 26, 2026.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -45,7 +40,7 @@ Point 3 was written before Gate 2. Since decision D3 no box shows until someone 
 - Browser only: no server, no fee.
 - Saved games are unchanged, in their keys and in their JSON.
 - No family names in this repository or on the trial page.
-- Nothing on the live site changes before Gate 3. Pushing `main` publishes it.
+- Pushing `main` publishes it. Every change to the live site is Chris's call.
 - Ask Chris first: rule changes, anything live, anything sent to others, money.
 - Not now: voice entry, syncing or sharing games between phones, an export or backup button, a native app.
 
@@ -72,6 +67,7 @@ Point 3 was written before Gate 2. Since decision D3 no box shows until someone 
 Added during the run, after it stopped at B12:
 
 9. **The Save game button is fixed before go-live** (Chris, by voice, December 19, 2026). The staged copy is replaced with the fixed build, and he reruns a short part of the sheet.
+10. **The trial pages are taken down as well** (Chris, by voice, with "live passed"). The trial repository and its source stay.
 
 ## What was found in the code (December 19, 2026)
 
@@ -129,7 +125,7 @@ Shelved at Gate 1 of the offline version. Scores come in one player at a time as
 **Voice score entry** was run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 18, 2026, with the button in the session, so the answer has no stamp. The frame is in the notes document, under the prompt stamped 2026-12-18 16:12:52.
-- **The trial page is live** since December 18, 2026: https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`).
+- **The trial page ran** from December 18, 2026 at https://cjmcgin.github.io/three-thirteen-trial/ (source in `~/projects/three-thirteen-trial`). It was turned off on December 19, 2026, with the rest of that repository's pages. Run 4 needs the pages turned on again in the repository's settings on GitHub.
 - **Runs 1 and 3 are done** (12/18; Safari 27.3; Run 1 in a browser tab, Run 3 from the Home Screen icon). Run 2 was replaced by Run 4. The findings are below, under "What the trial showed".
 - **Next is Run 4, the last one.** It tries up to three ways to keep the microphone working, moves to the next way by itself when a reading is deaf, forces a real pause between players, and has one reading after the phone is locked.
 - **If none of the three ways works,** the keyboard's microphone becomes the main way in, and the button waits for Apple's fix. That would change decision 1, so it goes to Chris at Gate 2.
