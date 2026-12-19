@@ -26,6 +26,7 @@
 3. After Record round, a line beside the button says what was recorded and what is next. An error shows in the same place, where it can be seen.
 4. If every box is empty, the app asks before it records zeros for everyone. A typed 0 is not empty.
 5. One or more empty boxes beside a typed one still count as 0, as now.
+6. **To decide at Gate 2:** after each round the app goes back to the first player as the one who went out first. If nobody changes it, that player gets the 0\*. Proposed: start with nobody picked, and ask for it before recording.
 
 ### 1.4 Unchanged
 

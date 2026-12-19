@@ -14,7 +14,7 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The design is drafted** in `SPEC.md`, not approved. Section 5 waits for the iPhone's results.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
-- **Open question to Chris:** he spoke of two glitches and described one, a round that sometimes won't enter.
+- **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. Both fit the first finding under "What was found in the code". Open question: when the scores are wrong, are they zeros or other numbers? Zeros fit; other numbers would be a fault not yet found.
 
 ## The goal and what "done" means
 
