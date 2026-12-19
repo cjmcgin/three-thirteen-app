@@ -52,7 +52,7 @@ Chris chose to have the button fixed before go-live. The staged copy now holds t
 
 | ✓ | # | Do this | You should see |
 |---|---|---|---|
-| ☐ | S1 | Airplane Mode off, with a signal. Open **313 Test** and wait about ten seconds. Then force-quit it and open it again. | At the very bottom, "build Dec 19, 2026," with the new time Claude gives you. The game is still there, and the heading reads "all rounds entered". If the time is still the old one, force-quit and open once more. |
+| ☐ | S1 | Airplane Mode off, with a signal. Open **313 Test** and wait about ten seconds. Then force-quit it and open it again. | At the very bottom, "build Dec 19, 2026," with the time 7:49 AM. The game is still there, and the heading reads "all rounds entered". If the time is still 7:08 AM, force-quit and open once more. |
 | ☐ | S2 | Tap the **Save game** button under the scoresheet. Tap it once more. | Beside it, both times: "Already saved as tt_261219a.json". |
 | ☐ | S3 | Scroll to the very bottom and tap the heading "Saved games". | One game, `tt_261219a.json`. |
 | ☐ | S4 | Airplane Mode on, Wi-Fi off. Force-quit 313 Test and open it. Tap the heading "Saved games". | It opens, with "· ready offline" at the bottom and "all rounds entered" at the top, and still one game. |

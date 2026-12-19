@@ -162,3 +162,4 @@ Chris ran `GATE3-RUNSHEET.md` on his iPhone, on the staged copy, from the icon "
 - **Are those tests any good?** The fix was broken six ways in a scratch copy. The first four tests caught four; two of them were then tightened and the fifth added, and all six were caught.
 - **Left as it is:** in the middle of a game every tap still saves one more copy, now shown at once, and a game saved in the middle and then finished is in the list twice.
 - **Step B11 now names the heading,** and the run sheet has two short runs: "B12 again", which passed, and "Part B2" for the fixed build.
+- **The staged copy was replaced** with the fixed build at 7:49 AM (commit `c6e5dcc`; only `index.html` differs). Every file the address serves was compared with the commit. On the phone the 313 Test icon fetches it by itself, over the finished game it holds, which is Part C in small.
