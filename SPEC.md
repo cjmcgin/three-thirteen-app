@@ -1,6 +1,6 @@
 # Three Thirteen, offline version: functional spec
 
-**DRAFT for Gate 2, December 19, 2026.** Not approved. Section 5 waits for the trial on the iPhone.
+**DRAFT for Gate 2, December 19, 2026.** Not approved. In Section 5, only the arrival of an update on Chris's iPhone is still open.
 
 ## 1. Rules
 
@@ -70,12 +70,14 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 
 | # | Risk | In a desktop browser | In the iPhone simulator, from the icon | On Chris's iPhone |
 |---|---|---|---|---|
-| 1 | Opens with no connection | Passed, 12/19 | Passed, 12/19, twice | Waiting |
-| 2 | A new version arrives | Passed, 12/19, after one fix (below) | Passed, 12/19, at the second opening | Waiting |
-| 3 | What was stored survives a force-quit | Passed for a reload with no connection, 12/19 | Passed, 12/19, four force-quits | Waiting |
-| 4 | How long the phone keeps it | Not testable | Not testable; Safari reports the storage as persistent | Waiting; the first week of use will say more |
+| 1 | Opens with no connection | Passed, 12/19 | Passed, 12/19, twice | Passed, 12/19, twice, in airplane mode with Wi-Fi off |
+| 2 | A new version arrives | Passed, 12/19, after one fix (below) | Passed, 12/19, at the second opening | Version 2 published 12/19, 5:47 AM; waiting for it to be opened |
+| 3 | What was stored survives a force-quit | Passed for a reload with no connection, 12/19 | Passed, 12/19, four force-quits | Passed, 12/19, two force-quits |
+| 4 | How long the phone keeps it | Not testable | Not testable; Safari reports the storage as persistent | Safari reports the storage as persistent; the first week of use will say more |
 
-The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no connection" there means that the trial's server was stopped. Airplane mode itself is left to Chris's iPhone.
+The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no connection" there means that the trial's server was stopped. Airplane mode itself was shown on Chris's iPhone (Safari 27.3), where the app opened from its stored copy in 14 and 12 ms.
+
+**Do not trust `navigator.onLine`.** On the iPhone it still said true at the first opening in airplane mode, when nothing could be reached. The app tries the fetch and goes by what happens.
 
 **What the trial changed in the design:** the update first asked the server "changed since?". When two versions carried the same timestamp, that brought back part of a version already refused. The update now goes past the browser's own cache every time.
 
