@@ -29,13 +29,26 @@ Work from the top. **If a step doesn't show what it says, stop there** and tell 
 | ☐ | B8 | Type 9 for Bob and tap **Record round**. | "Recorded 4 cards: Ann 5, Bob 9, Cal 0*. Next: 5 cards." |
 | ☐ | B9 | Under "Cards dealt" choose **3 cards (entered)**. Tap Cal's box and type 20. Tap **Record round**. | The round opens as it was recorded: Bob out first, Cal 12, Ann 7. Cal's box empties when tapped and shows a gray 12. Afterward: "Recorded 3 cards: Ann 7, Bob 0*, Cal 20. Next: 5 cards." It is 20, not 1220. |
 | ☐ | B10 | Enter the nine rounds from 5 cards to 13 cards: each time pick anyone, type any scores, tap **Record round**. | A "Recorded …" line each time. After the last: "… All rounds are in.", and under the scoresheet "Game complete — saved as tt_", today's date and a letter. |
-| ☐ | B11 | Tap "Saved games", then **View** on the one game listed. | One saved game, with AA, BB, CC. Its scoresheet matches the one on the screen, totals included. |
+| ☐ | B11 | Scroll to the very bottom and tap the heading "Saved games". Then **View** on the one game listed. Leave the **Save game** button under the scoresheet alone: every tap on it saves one more copy. | One saved game, with AA, BB, CC. Its scoresheet matches the one on the screen, totals included. |
 | ☐ | B12 | Force-quit again and open **313 Test**. | The finished game is back with all eleven rounds, the heading reads "all rounds entered", and "Saved games" still lists one game. |
 | ☐ | B13 | Turn Airplane Mode off. | |
 
+## B12 again: after the stop of December 19, 2026
+
+The first run stopped at B12 with three saved games, `tt_261219a.json`, `b` and `c`, where one was expected. Replayed on the Mac, reopening the app made none of them, and two taps on the **Save game** button made exactly those three. This short run checks that on the phone, in the same **313 Test** icon.
+
+| ✓ | # | Do this | You should see |
+|---|---|---|---|
+| ☐ | R1 | Airplane Mode on, Wi-Fi off. Open **313 Test**, scroll to the very bottom and tap the heading "Saved games". | The three games, a, b and c. |
+| ☐ | R2 | Tap **Delete** beside `tt_261219b.json` and answer OK. Do the same for `tt_261219c.json`. | One game is left, `tt_261219a.json`. |
+| ☐ | R3 | Force-quit 313 Test, open it, and tap the heading "Saved games". Then do all of that once more. | Both times the heading at the top reads "all rounds entered", and "Saved games" lists one game. |
+| ☐ | R4 | Turn Airplane Mode off. | |
+
+If R3 shows one game both times, the run has passed.
+
 ## When you have finished Part B
 
-- **"Passed"**: every step showed what it says. Claude then publishes the same files to the live address, checks that the address serves them, and asks you for Part C.
+- **"Passed"**: every step showed what it says (after the stop of December 19: R1 to R4 above). Claude then publishes the same files to the live address, checks that the address serves them, and asks you for Part C.
 - **"Stopped at B6"** (or whichever step): say what you saw. Nothing goes live.
 
 ## Part C: after Claude says the live address is ready (with a signal)

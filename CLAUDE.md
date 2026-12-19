@@ -16,7 +16,9 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **The cold review is done** (Fable 5.2 at xhigh, December 19, 2026, in a session that did not build this). It broke each rule on purpose, 25 breaks, and the tests caught every one. It fixed four faults and one unsteady test, each with a test that failed first. `SPEC.md`, Section 7, lists them, with what was left and what was not checked. Nothing was published.
 - **Gate 3 (Go-live) is under way.** Chris typed "Go, all defaults" on December 19, 2026, in the review session, so the answer has no stamp. The eight decisions are listed below, under "The eight decisions (Gate 3)".
 - **The staged copy is live** since December 19, 2026, 7:08 AM: https://cjmcgin.github.io/three-thirteen-trial/gate3/ (commit `91f33db` of `~/projects/three-thirteen-trial`). It is the five app files of commit `78a0fa9`, unchanged; all were compared with what the address serves.
-- **Next: Chris runs `GATE3-RUNSHEET.md`, Parts A and B,** on his iPhone, from a second icon. On "Passed," `main` is pushed without another ask, the live address is compared with the files, and he runs Part C on his real icon. On a stop, nothing goes live. The live site is unchanged so far, and the Gate 3 entry goes into the notes when the gate closes.
+- **The run on his iPhone stopped at B12** (December 19, 2026, told by voice). Part A and steps B1 to B11 showed what the sheet says, in airplane mode. After the last force-quit, "Saved games" listed three copies of the game, a, b and c, where the sheet says one.
+- **The cause, replayed on the Mac and not yet confirmed on the phone:** two taps on the **Save game** button, which sits just above the heading "Saved games". Reopening the app makes no saved game. The button is not new; the live version has it. `SPEC.md`, Section 8.
+- **Next: Chris runs "B12 again" in `GATE3-RUNSHEET.md`** (four steps), and decides whether the button is changed before go-live or waits in the backlog. On "Passed," `main` is pushed without another ask, the live address is compared with the files, and he runs Part C on his real icon. Until then nothing goes live. No app file has changed since the staged copy, and the Gate 3 entry goes into the notes when the gate closes.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -101,12 +103,13 @@ cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = ru
 
 ## Backlog (ideas, not approved)
 
+- **The "Save game" button saves one more copy at every tap,** also of a finished game that has already saved itself, and its name is one letter from the heading "Saved games" just below it. It stopped the Gate 3 run at B12. One way: once a game is saved, the button answers "Already saved as" with the game's name.
 - **New game in the middle of a game** discards that game without asking, as it always has.
 - **A second tab that is behind** writes its older game over the newer one (`SPEC.md`, failure table). The icon opens once, so it needs a Safari tab opened twice. A check when a tab comes back to the front would close it.
 - **Scores typed but not yet recorded** are lost when the iPhone unloads the app. The half-typed round could be stored too.
 - **Cancel on the empty-box question** leaves no message beside the button.
 - **"Fix a round" before any round is entered** reads "undefined" and "NaN".
-- **After "Save game,"** the list of saved games shows the new one only after the next recorded round.
+- **After "Save game,"** the list of saved games shows the new one only after the next recorded round. In the Gate 3 run this hid two extra copies until the next opening.
 
 # Shelved: voice score entry (December 18 and 19, 2026)
 

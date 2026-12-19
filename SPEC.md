@@ -144,3 +144,16 @@ By Fable 5.2 at xhigh, in a session that did not build this, from CLAUDE.md, thi
 **In `three-thirteen.js`** (not changed, since rules change in Python first): nothing wrong was found in how it scores. `setScore` takes any number that is not negative, so 1.5 or a missing number would go in; the page checks for a whole number before it calls.
 
 **Not checked:** anything on a real iPhone, which is Gate 3's run sheet; the review's fixes in iPhone Safari or the simulator (the tests run in Chrome); whether Safari, like Chrome, checks `sw.js` by itself when the stored page does not ask; how long an iPhone keeps the stored data (Section 5, risk 4).
+
+## 8. The Gate 3 run on the iPhone (December 19, 2026)
+
+Chris ran `GATE3-RUNSHEET.md` on his iPhone, on the staged copy, from the icon "313 Test", and told each step by voice.
+
+- **Part A and steps B1 to B11 showed what the sheet says,** in airplane mode: the scores that survive a change of who went out, the double tap, the force-quit in the middle of the game, the empty-box question, a reopened round, and eleven rounds ending in "Game complete — saved as tt_261219a.json". At B5 the "Recorded" line was not read out; the red line and "next: 4 cards" were.
+- **The run stopped at B12.** After the force-quit, "Saved games" listed three games, `tt_261219a.json`, `b` and `c`, where the sheet says one.
+- **The cause, replayed on the Mac on the staged files, and not yet confirmed on the phone:** two taps on the **Save game** button. The page makes a new saved game in two places only, the eleventh round and that button. With the phone's own steps and scores, eight more openings of the finished game, with and without a signal, left one saved game. Two taps on the button gave exactly a, b and c, all three the same game.
+- **Why it looked like the force-quit:** the list of saved games is not redrawn after the button, so at B11 it still showed one game. The two copies first showed at the next opening.
+- **Why the button was tapped:** it sits under the scoresheet, just above the heading "Saved games", which is what step B11 asked for, and the two names differ by one letter.
+- **Not new in this version.** The live version has the same button, and each tap has always saved one more copy. The page test "a finished game is saved once, and a later fix reaches it, also after a reopening" covers the reopening.
+- **What was done:** step B11 now names the heading and warns about the button, and the sheet has a short run, "B12 again". No app file was changed, so the staged copy is still the reviewed build.
+- **For Chris to decide:** whether the button is changed before go-live or waits in the backlog.
