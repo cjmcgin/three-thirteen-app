@@ -9,7 +9,7 @@ The browser score recorder for the card game Three Thirteen. Plain JavaScript, n
 The effort in progress is the **offline version**, run under the Project Kickoff Procedure (`~/projects/kickoff/Project_Kickoff_Procedure.md`). Built by Opus 5.5 at xhigh, vetted cold by Fable 5.2 at xhigh.
 
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
-- **The trial is live,** version 1, since December 19, 2026: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off.
+- **The trial is live,** version 1, since December 19, 2026: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
 - **Next is Chris's run on his iPhone.** When he pastes his results, publish version 2 (one number in `offline/version.js`) so that he can see an update arrive. Then bring Gate 2.
 - **The design is drafted** in `SPEC.md`, not approved. Section 5 waits for the iPhone's results.
 - **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
@@ -48,9 +48,10 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 
 - **Recording a round never uses the network.** Only opening the page does.
 - **`$("winner").onchange` and `$("round").onchange` rebuild the score boxes,** so scores typed before that are erased, and Record round then saves zeros. Reproduced in a desktop browser; not confirmed on the iPhone.
-- **A second tap on Record round** records the next round as all zeros. Reproduced the same way.
-- **Reopening an entered round picks the wrong player as out first.** "Who went out first" shows the first player, not the one on record. Correcting one score there and tapping Record round moves the 0* to the first player, whose own score becomes 0, and gives the real one 0 as well. Reproduced: AA 7, BB 0*, CC 12, DD 30 became AA 0*, BB 0, CC 20, DD 30 when only CC was corrected. The likeliest cause of wrong scores so far.
-- **In a reopened round, typed digits are added to the old score:** 12 and then 5 became 512 in a desktop browser.
+- **A second tap on Record round** records the next round as all zeros. Reproduced the same way, and in iPhone Safari (simulator), where it also zooms the page and leaves the score boxes off the right edge.
+- **Reopening an entered round picks the wrong player as out first.** "Who went out first" shows the first player, not the one on record. Correcting one score there and tapping Record round moves the 0* to the first player, whose own score becomes 0, and gives the real one 0 as well. Reproduced: AA 7, BB 0*, CC 12, DD 30 became AA 0*, BB 0, CC 20, DD 30 when only CC was corrected. The likeliest cause of wrong scores so far. Confirmed in iPhone Safari (simulator).
+- **In a reopened round, typed digits are added to the old score:** 12 and then 5 became 512 in a desktop browser, and 7 and then 5 became 75 in iPhone Safari (simulator).
+- **An empty box is saved as 0 without a word.** In the simulator, a 12 sent by the test tool right after a tap never reached its box, and the round was saved with that player at 0. The same steps with the on-screen keys worked (one try), so the lost 12 is put down to the tool. The silence is the app's. Whether to ask is open for Gate 2 (`SPEC.md`, 1.3, rule 6).
 - **After a fix under "Change a score," the player goes back to the first in the list,** so a second fix can land on the wrong player.
 - **The erased scores (above) need an order he does not normally use,** scores first and then the winner.
 - **His normal order is sound.** 300 random games of 2 to 8 players, 3,300 rounds with 1,439 corrections, gave no wrong score, and the boxes always followed the seating order (desktop browser).

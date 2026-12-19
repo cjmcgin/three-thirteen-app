@@ -26,8 +26,11 @@
 3. Scores already typed survive a change of who went out first, and changing back brings back every score typed. They also survive a change to a round not yet entered.
 4. After Record round, a line beside the button names the round and each player's score as it was stored, and says what is next. A wrong score is then seen at once, whatever caused it. An error shows in the same place.
 5. If every box is empty, the app asks before it records zeros for everyone. A typed 0 is not empty.
-6. One or more empty boxes beside a typed one still count as 0, as now.
+6. One or more empty boxes beside a typed one still count as 0, as now. **Open for Gate 2:** ask here too, naming the players whose boxes are empty. Recommended, because a key press that never arrives otherwise becomes a 0 without a word.
 7. Under "Fix a round," the player picked stays picked after Apply.
+8. A second quick tap on a button does not zoom the page. Today it does, and the score boxes end up off the right edge.
+
+For rule 2: a comment in the code says iPhone Safari ignores `select()` on number boxes, so selecting the old score will not do. The box empties when it is tapped, and gets the old score back if nothing is typed.
 
 ### 1.4 Unchanged
 
@@ -48,7 +51,7 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 
 ## 3. Operations
 
-- **Install, for each person:** open the link in Safari, Share, Add to Home Screen, then open the icon once with a signal and look for "ready offline" in the footer.
+- **Install, for each person:** open the link in Safari, then the page menu at the left of the address bar, Share, View More, Add to Home Screen (the path on iOS 27.3). Then open the icon once with a signal and look for "ready offline" in the footer.
 - **Phones that have the icon now:** nothing to do. The next opening with a signal stores the copy. Saved games stay.
 - **Publish:** push `main`. A phone has the new version at the second opening after that.
 - **Back out:** publish a `sw.js` that deletes the stored copy and removes itself, with the old page. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal.
@@ -65,12 +68,14 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 
 ## 5. The trial
 
-| # | Risk | In a desktop browser | On the iPhone |
-|---|---|---|---|
-| 1 | Opens with no connection | Passed, 12/19 | Waiting |
-| 2 | A new version arrives | Passed, 12/19, after one fix (below) | Waiting |
-| 3 | What was stored survives a force-quit | Passed for a reload with no connection, 12/19 | Waiting |
-| 4 | How long the phone keeps it | Not testable | Waiting; the first week of use will say more |
+| # | Risk | In a desktop browser | In the iPhone simulator, from the icon | On Chris's iPhone |
+|---|---|---|---|---|
+| 1 | Opens with no connection | Passed, 12/19 | Passed, 12/19, twice | Waiting |
+| 2 | A new version arrives | Passed, 12/19, after one fix (below) | Passed, 12/19, at the second opening | Waiting |
+| 3 | What was stored survives a force-quit | Passed for a reload with no connection, 12/19 | Passed, 12/19, four force-quits | Waiting |
+| 4 | How long the phone keeps it | Not testable | Not testable; Safari reports the storage as persistent | Waiting; the first week of use will say more |
+
+The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no connection" there means that the trial's server was stopped. Airplane mode itself is left to Chris's iPhone.
 
 **What the trial changed in the design:** the update first asked the server "changed since?". When two versions carried the same timestamp, that brought back part of a version already refused. The update now goes past the browser's own cache every time.
 
