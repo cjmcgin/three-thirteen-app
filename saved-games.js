@@ -111,6 +111,52 @@ function deleteGame(key, store) {
 }
 
 /**
+ * Write a later fix into a game that is already saved, under the same key.
+ * The label and the finishing time stay as they were. A game that has been
+ * deleted is not brought back. Returns true if the saved game was rewritten.
+ */
+function updateSavedGame(key, sheet, store) {
+  const s = store || defaultStore();
+  const raw = s.getItem(key);
+  if (raw === null) return false;
+  const old = JSON.parse(raw);
+  const data = sheet.toDict(old.label);
+  data.finished = old.finished;
+  s.setItem(key, JSON.stringify(data, null, 2));
+  return true;
+}
+
+/*
+ * THE GAME IN PROGRESS. One entry, under a key that GAME_KEY_PATTERN does not
+ * match, so the list of saved games never shows it. It holds the game in the
+ * saved-game JSON, and the key it was saved under once it is finished (null
+ * until then), so a game that comes back is not saved a second time.
+ *
+ * Mainframe analogy: a checkpoint after every unit of work, and a restart
+ * from the last one.
+ */
+const CURRENT_KEY = "three-thirteen-current";
+
+function storeCurrent(sheet, savedAs, store) {
+  const s = store || defaultStore();
+  s.setItem(CURRENT_KEY, JSON.stringify({ game: sheet.toDict(), savedAs: savedAs }));
+}
+
+/** The stored game as { sheet, savedAs }, or null. Throws if it is damaged. */
+function restoreCurrent(store) {
+  const s = store || defaultStore();
+  const raw = s.getItem(CURRENT_KEY);
+  if (raw === null) return null;
+  const data = JSON.parse(raw);
+  return { sheet: ScoreSheet.fromDict(data.game), savedAs: data.savedAs };
+}
+
+function clearCurrent(store) {
+  const s = store || defaultStore();
+  s.removeItem(CURRENT_KEY);
+}
+
+/**
  * A one-line description of a saved game, for the list view.
  * The port of _game_summary_line(); a corrupt entry must not break the list.
  */

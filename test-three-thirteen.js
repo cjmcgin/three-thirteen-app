@@ -655,6 +655,90 @@ describe("TestPersistence", () => {
 });
 
 /* ------------------------------------------------------------------ */
+/* Only in the browser app: the game in progress, and late fixes.      */
+/* These have no Python counterpart; the 51 tests above do.            */
+/* ------------------------------------------------------------------ */
+
+/** One round recorded, three players, a ruleset that is not the default. */
+function gameInProgress() {
+  const sheet = ScoreSheet.fromNames(
+    ["Alice Jones", "Bob Smith", "Cal Cole"], Ruleset.fromChoice(15));
+  sheet.recordRound(3, { BS: 12, CC: 5 }, "AJ");
+  return sheet;
+}
+
+describe("TestGameInProgress", () => {
+  it("comes back with every recorded round", () => {
+    const store = new MemoryStore();
+    const sheet = gameInProgress();
+    storeCurrent(sheet, null, store);
+    const back = restoreCurrent(store);
+    assertDeepEqual(back.sheet.scores, sheet.scores);
+    assertDeepEqual(back.sheet.winners, sheet.winners);
+    assertEqual(back.sheet.created, sheet.created);
+    assertEqual(back.savedAs, null);
+  });
+
+  it("remembers the name a finished game was saved under", () => {
+    const store = new MemoryStore();
+    const sheet = gameInProgress();
+    const key = saveGame(sheet, null, store);
+    storeCurrent(sheet, key, store);
+    assertEqual(restoreCurrent(store).savedAs, key);
+  });
+
+  it("never shows among the saved games", () => {
+    const store = new MemoryStore();
+    storeCurrent(gameInProgress(), null, store);
+    assertDeepEqual(listGameKeys(store), []);
+  });
+
+  it("is gone after New game", () => {
+    const store = new MemoryStore();
+    storeCurrent(gameInProgress(), null, store);
+    clearCurrent(store);
+    assertEqual(restoreCurrent(store), null);
+  });
+
+  it("a damaged one is reported, not swallowed", () => {
+    for (const bad of ["{half a game", "{}", '{"game":{"players":[]}}']) {
+      const store = new MemoryStore();
+      store.setItem(CURRENT_KEY, bad);
+      let thrown = false;
+      try { restoreCurrent(store); } catch (e) { thrown = true; }
+      assertTrue(thrown, `accepted ${show(bad)}`);
+    }
+  });
+});
+
+describe("TestFixAfterTheEnd", () => {
+  it("reaches the saved game, under the same key", () => {
+    const store = new MemoryStore();
+    const sheet = gameInProgress();
+    const key = saveGame(sheet, "a label", store);
+    const before = JSON.parse(store.getItem(key));
+    const pnx = sheet.players.find((p) => p.pnx !== sheet.winners[3]).pnx;
+    sheet.setScore(pnx, 3, 77);
+    assertTrue(updateSavedGame(key, sheet, store));
+    const after = JSON.parse(store.getItem(key));
+    assertEqual(after.rounds["3"].scores[pnx], 77);
+    assertEqual(after.label, "a label");
+    assertEqual(after.finished, before.finished);
+    assertDeepEqual(Object.keys(after), Object.keys(before));
+    assertDeepEqual(listGameKeys(store), [key]);
+  });
+
+  it("does not bring back a deleted game", () => {
+    const store = new MemoryStore();
+    const sheet = gameInProgress();
+    const key = saveGame(sheet, null, store);
+    deleteGame(key, store);
+    assertFalse(updateSavedGame(key, sheet, store));
+    assertDeepEqual(listGameKeys(store), []);
+  });
+});
+
+/* ------------------------------------------------------------------ */
 /* Runner                                                              */
 /* ------------------------------------------------------------------ */
 
