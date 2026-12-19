@@ -11,9 +11,9 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **Gate 1 (Frame) is passed.** Chris said "Go, all defaults" on December 19, 2026, with the button in the session, so the answer has no stamp. The frame is in `3-13 offline version notes.docx`, under the prompt stamped 2026-12-19 05:06:27.
 - **The trial is live** since December 19, 2026, version 2 since 5:47 AM that day: https://cjmcgin.github.io/three-thirteen-trial/offline/ (source in `~/projects/three-thirteen-trial/offline/`). It passed in a desktop Chrome, published copy included, with the network cut off, and from a Home Screen icon in the iPhone simulator (iOS 27.3), with its server stopped.
 - **The trial passed on Chris's iPhone** (December 19, 2026, Safari 27.3): two openings in airplane mode with Wi-Fi off, two force-quits, no recorded round lost. Version 2 arrived at the second opening (told by voice).
-- **Next is Chris's answer at Gate 2,** brought on December 19, 2026, with five decisions on the design (D1 to D5; `SPEC.md` marks D2 to D5) and one on filing the entry in the notes. No app code is built before it.
-- **The design is finished** in `SPEC.md`, not approved.
-- **No app code has changed yet.** The work is on the local branch `offline-version`, not pushed.
+- **Gate 2 (Design) is passed.** Chris said "Go, all defaults" on December 19, 2026, in the session. The design is `SPEC.md`. The entry is in the same notes document, as follow-up 1 to the prompt above.
+- **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 30 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6.
+- **Next is the cold review** by Fable 5.2 at xhigh, in a session that did not build this. It starts from this file, `SPEC.md` and the code, fixes plain bugs each with a test, publishes nothing, and then brings Gate 3 itself: one short run sheet for Chris's iPhone, and the go or no-go.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -47,12 +47,14 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 
 ## What was found in the code (December 19, 2026)
 
+This is the version before the offline one, which is still the live one. The new version fixes every fault listed here.
+
 - **Recording a round never uses the network.** Only opening the page does.
 - **`$("winner").onchange` and `$("round").onchange` rebuild the score boxes,** so scores typed before that are erased, and Record round then saves zeros. Reproduced in a desktop browser; not confirmed on the iPhone.
 - **A second tap on Record round** records the next round as all zeros. Reproduced the same way, and in iPhone Safari (simulator), where it also zooms the page and leaves the score boxes off the right edge.
 - **Reopening an entered round picks the wrong player as out first.** "Who went out first" shows the first player, not the one on record. Correcting one score there and tapping Record round moves the 0* to the first player, whose own score becomes 0, and gives the real one 0 as well. Reproduced: AA 7, BB 0*, CC 12, DD 30 became AA 0*, BB 0, CC 20, DD 30 when only CC was corrected. The likeliest cause of wrong scores so far. Confirmed in iPhone Safari (simulator).
 - **In a reopened round, typed digits are added to the old score:** 12 and then 5 became 512 in a desktop browser, and 7 and then 5 became 75 in iPhone Safari (simulator).
-- **An empty box is saved as 0 without a word.** In the simulator, a 12 sent by the test tool right after a tap never reached its box, and the round was saved with that player at 0. The same steps with the on-screen keys worked (one try), so the lost 12 is put down to the tool. The silence is the app's. Whether to ask is open for Gate 2 (`SPEC.md`, 1.3, rule 6).
+- **An empty box is saved as 0 without a word.** In the simulator, a 12 sent by the test tool right after a tap never reached its box, and the round was saved with that player at 0. The same steps with the on-screen keys worked (one try), so the lost 12 is put down to the tool. Later seen on a bare test page too: Safari can drop a key that comes about 0.1 s after a change of box, and took every key at about 0.7 s. The silence is the app's; the new version asks (`SPEC.md`, 1.3, rule 5).
 - **A fix made after the eleventh round never reaches the saved game.** The game is saved by itself once, at the eleventh round. A 5 then fixed to 40 showed 40 on the screen and 5 in the saved game (desktop browser). Another way to see scores that are not the ones entered.
 - **After a fix under "Change a score," the player goes back to the first in the list,** so a second fix can land on the wrong player.
 - **The erased scores (above) need an order he does not normally use,** scores first and then the winner.
@@ -72,8 +74,15 @@ The score recorder runs entirely on the phone, with no connection needed, so tha
 cat three-thirteen.js saved-games.js test-three-thirteen.js <(echo 'const r = runTests(); console.log(r.passed, "passed", r.failed, "failed")') | node
 ```
 
-- **The README says 44 tests.** The suite has 51, in both languages. To be corrected with the offline change.
+- **The page tests:** `node test-app.mjs`. They run the page in a hidden Chrome with its own server and profile. `node test-app.mjs <folder>` runs them on another copy of the app.
+- **The counts:** 58 unit tests (51 shared with the Python suite, 7 for storage in the browser) and 30 page tests.
+- **Trying a change on localhost:** the page now keeps its own copy there as well, so a change shows at the second load.
+- **Simple test servers mislead about updates.** Python's `http.server` goes by the file's time alone, and answers "not changed" when the new file is older than the copy the phone holds. Touch the files first. GitHub Pages also sends an ETag.
 - **The notes documents** `3-13 offline version notes.docx` and `3-13 voice score entry notes.docx`, and their `.backups/`, are in this folder and excluded from version control, in `.gitignore` and in `.git/info/exclude`. Append to them only through the append-to-docs skill.
+
+## Backlog (ideas, not approved)
+
+- **New game in the middle of a game** discards that game without asking, as it always has.
 
 # Shelved: voice score entry (December 18 and 19, 2026)
 

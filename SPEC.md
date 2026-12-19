@@ -1,6 +1,6 @@
 # Three Thirteen, offline version: functional spec
 
-**For Gate 2, December 19, 2026.** Not approved yet. A rule marked with a decision number (D2 to D5) is one that Chris settles at Gate 2; the text shows the default.
+**Approved at Gate 2 on December 19, 2026, with every default.** Built the same day. A rule marked with a decision number (D2 to D5) is one that Chris settled there. "Today" in the text means the version before this one.
 
 ## 1. Rules
 
@@ -12,6 +12,8 @@
 4. A new version is used at the next opening, never in the middle of a game.
 5. The footer keeps its build stamp, which is the date of the copy that is running, and adds "ready offline" once the copy is stored.
 6. The app asks the browser to keep its data for good.
+7. The code that fetches updates stands in its own script on the page, apart from the rest. A published version with a broken script can then still fetch its repair.
+8. The page loads its two scripts with `?v=2`. Without it, Safari ran the new page once with scripts it had kept from the old version (seen in the simulator, December 19). From this version on, `sw.js` keeps the files of a version together, so the number need not change.
 
 ### 1.2 The game in progress
 
@@ -30,6 +32,8 @@
 5. **(D2)** If any box is empty, the app names those players and asks before it records 0 for them. A typed 0 is not empty.
 6. Under "Fix a round," the player picked stays picked after Apply, and a line says what was stored.
 7. A second quick tap on a button does not zoom the page. Today it does, and the score boxes end up off the right edge.
+8. A score is a whole number, 0 or more. Anything else is refused with a message, and nothing of that round is stored.
+9. Once all eleven rounds are in, the last one stays open for a fix.
 
 For rule 2: a comment in the code says iPhone Safari ignores `select()` on number boxes, so selecting the old score will not do. The box empties when it is tapped, and gets the old score back if nothing is typed.
 
@@ -59,7 +63,7 @@ The scoring rules, the Python engine, the saved games' keys and JSON, the addres
 - **Android:** the same files should work in Chrome. Not tried.
 - **Phones that have the icon now:** nothing to do. The next opening with a signal stores the copy. Saved games stay.
 - **Publish:** push `main`. A phone has the new version at the second opening after that. GitHub can hand out the old files for up to ten minutes.
-- **Back out:** publish a `sw.js` that deletes the stored copy and removes itself, with the old page. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal.
+- **Back out:** publish `sw-backout.js` under the name `sw.js`, with the old page. It deletes the stored copy and removes itself. Putting back the old page alone is not enough, because the old page never asks for updates. The browser checks `sw.js` by itself, so this reaches every phone that has a signal.
 - **A new file** must be added to the list in `sw.js`. A test compares that list with what the page loads, and fails if one is missing.
 - **Health:** the footer's build stamp and "ready offline".
 - **At go-live** the same files go to the `docs/` folder of the private repository, as now.
@@ -90,6 +94,27 @@ The simulator was an iPhone 18 Pro on iOS 27.3. It has no airplane mode, so "no 
 
 - The 51 existing tests, unchanged.
 - New, in `test-three-thirteen.js`: the stored game is written, restored and removed; it never shows among the saved games; a damaged one is reported; a fix after the end reaches the saved game, and a deleted one is not brought back.
-- New, the file list check of Section 3.
-- In the iPhone simulator, from the icon: each rule of 1.3, each row of Section 2 that can be forced, a full eleven-round game, and the back-out.
+- New, in `test-app.mjs`: 30 tests that drive the page in a hidden Chrome. They cover the file list of Section 3, each rule of 1.3, the game in progress, a full phone, a damaged game, 60 random games against a separate tally, no signal, updates, a half-published version, a broken one, and the back-out. Run on the version before this one, 27 of the first 29 fail, which shows that they can.
+- In the iPhone simulator, from the icon, December 19, 2026 (table below).
 - On the iPhone, at Gate 3: the four points of "done" in CLAUDE.md.
+
+**What was tried in the iPhone simulator** (iPhone 18 Pro, iOS 27.3, three invented players, "no connection" meaning that the server was stopped):
+
+| What | Result |
+|---|---|
+| A full eleven-round game with no connection | Passed. The totals matched a separate count, and one game was saved |
+| Force-quit after round 1, and again after the last round | Passed. The game came back both times, the first with no connection |
+| Nobody picked at first; boxes in seating order after the pick | Passed |
+| A change of who went out first, with a score typed | Passed. The score stayed |
+| An empty box | Passed. The app asked by name, Cancel stored nothing, and a typed 0 went through |
+| Two quick taps on Record round | Passed. No second round, no zoom |
+| An entered round opened again, one score retyped | Passed. The right player was out first, and only that score changed |
+| A fix after the last round | Passed. It reached the saved game |
+| One score changed under "Fix a round" | Passed. The player stayed picked, and the line said what was stored |
+| A new version | Passed. Fetched at the first opening, used at the second, with the game kept |
+| The back-out | Passed. The old page came at the second opening, with the saved game listed |
+| From the back-out to this version again | Passed, after the test server was made to send the files (see "Simple test servers" in CLAUDE.md). The game in progress was still there |
+
+**Only in the tests, not in the simulator:** typed scores kept through a change of round, a score that is not a whole number, a change of who went out first under "Fix a round," a full phone, a damaged game, a fix after the saved game was deleted, and a half-published or broken version.
+
+**Not tried anywhere:** the very first opening with no signal, and two tabs at once.
