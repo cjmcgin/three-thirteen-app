@@ -14,7 +14,9 @@ The effort in progress is the **offline version**, run under the Project Kickoff
 - **Gate 2 (Design) is passed.** Chris said "Go, all defaults" on December 19, 2026, in the session. The design is `SPEC.md`. The entry is in the same notes document, as follow-up 1 to the prompt above.
 - **The app is built** on the local branch `offline-version`, not pushed. 58 unit tests and 34 page tests pass. What was tried in the iPhone simulator is in `SPEC.md`, Section 6; that was before the review's fixes.
 - **The cold review is done** (Fable 5.2 at xhigh, December 19, 2026, in a session that did not build this). It broke each rule on purpose, 25 breaks, and the tests caught every one. It fixed four faults and one unsteady test, each with a test that failed first. `SPEC.md`, Section 7, lists them, with what was left and what was not checked. Nothing was published.
-- **Next is Gate 3 (Go-live), which is in front of Chris.** The decisions are in the review session's Gate 3 message, and the run sheet is `GATE3-RUNSHEET.md`. The plan put to him: the reviewed files go first to the public trial page as a staged copy, he runs the sheet on it from its own Home Screen icon, and `main` is pushed only after he says "Passed". Until he answers, nothing is published, and the Gate 3 entry is not yet in the notes.
+- **Gate 3 (Go-live) is under way.** Chris typed "Go, all defaults" on December 19, 2026, in the review session, so the answer has no stamp. The eight decisions are listed below, under "The eight decisions (Gate 3)".
+- **The staged copy is live** since December 19, 2026, 7:08 AM: https://cjmcgin.github.io/three-thirteen-trial/gate3/ (commit `91f33db` of `~/projects/three-thirteen-trial`). It is the five app files of commit `78a0fa9`, unchanged; all were compared with what the address serves.
+- **Next: Chris runs `GATE3-RUNSHEET.md`, Parts A and B,** on his iPhone, from a second icon. On "Passed," `main` is pushed without another ask, the live address is compared with the files, and he runs Part C on his real icon. On a stop, nothing goes live. The live site is unchanged so far, and the Gate 3 entry goes into the notes when the gate closes.
 - **Voice score entry is shelved** (decision 2). Its branch `voice-entry` and its findings are kept; see the end of this file.
 - **The two glitches Chris sees** (told by voice, December 19, 2026): a round sometimes won't enter, and sometimes the scores shown are not the ones he typed. He does not recall the wrong ones being zeros, and it has not happened recently. The cause is not settled; the candidates are under "What was found in the code".
 - **How he enters a round** (also by voice that day): he picks who went out first, then goes around the table in seating order as each player finishes the hand. Picking who went out is fundamental, so the design starts from it.
@@ -47,6 +49,17 @@ Point 3 was written before Gate 2. Since decision D3 no box shows until someone 
 4. **The game in progress** is stored on the phone after every round, under its own key, and restored on opening.
 5. **The round that won't enter:** typed scores survive a change of who went out, a message confirms each recorded round, and the app asks before recording a round whose boxes are all empty.
 6. **The trial** runs on the public trial page, with no names.
+
+## The eight decisions (Gate 3)
+
+1. **The new version is reached first as a staged copy** on the public trial page, from its own icon. Not by going live first.
+2. **It goes live on Chris's word "Passed"** after Part B of the run sheet, with no second ask. The live address is then compared with the files before he opens his real icon.
+3. **If Part C fails on his real icon,** the live site is backed out at once (`SPEC.md`, Section 3), and he is told afterward.
+4. **After "Live passed,"** the staged copy is taken down, and the same files go to `docs/` in the private repository, committed and pushed.
+5. **The Gate 3 entry** goes into the notes once, when the gate closes. Chris allowed the script to save, close and reopen the document in Word for that entry.
+6. **The review's five leftovers** wait in the backlog for a week of use.
+7. **"Done" point 3** is proved by steps B3 and B4 of the run sheet.
+8. **The first names in the engine's comments and tests** stay as they are.
 
 ## What was found in the code (December 19, 2026)
 
